@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Что бы ты выбрал? (18+ / Для пары)</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter и Playfair Display для акцентных заголовков -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            velvet: {
+              950: '#0b070a',
+              900: '#140b12',
+              800: '#1f101b',
+            },
+            coral: {
+              400: '#ff6b8b',
+              500: '#f43f5e',
+              600: '#e11d48',
+            },
+            amberGlow: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Базовые стили и кроссплатформенное сглаживание шрифтов (Windows & macOS) */
+    html, body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: #0b070a;
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Атмосферный вечерний фон с мягким неоново-коралловым и золотым свечением */
+    .ambient-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(136, 19, 55, 0.15) 0%, transparent 65%),
+        linear-gradient(135deg, #0b070a 0%, #160c14 50%, #0f0a12 100%);
+    }
+
+    /* Glassmorphism карточки (совместимо с Safari macOS и Chrome/Edge Windows) */
+    .glass-panel {
+      background: rgba(28, 16, 25, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .option-card {
+      background: linear-gradient(145deg, rgba(38, 21, 34, 0.8), rgba(22, 12, 19, 0.9));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .option-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 16px 40px -10px rgba(244, 63, 94, 0.28);
+    }
+
+    .option-card:active {
+      transform: scale(0.985);
+    }
+
+    .option-card.selected-a {
+      border-color: #f43f5e;
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.25), rgba(35, 16, 28, 0.92));
+      box-shadow: 0 0 35px rgba(244, 63, 94, 0.35);
+    }
+
+    .option-card.selected-b {
+      border-color: #f59e0b;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(35, 22, 16, 0.92));
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Анимация появления/смены карточки */
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-card-enter {
+      animation: cardEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatEmoji {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.5) rotate(-10deg);
+      }
+      20% {
+        opacity: 1;
+        transform: translateY(-20px) scale(1.25) rotate(8deg);
+      }
+      80% {
+        opacity: 1;
+        transform: translateY(-140px) scale(1.05) rotate(-4deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-210px) scale(0.85);
+      }
+    }
+
+    .floating-reaction {
+      animation: floatEmoji 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    /* Скрытие скроллбара для горизонтальной ленты режимов */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Стилизация клавиш-подсказок */
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="ambient-bg selection:bg-rose-500/30 selection:text-rose-200 flex flex-col justify-between">
+
+  <!-- СЛОЙ ВСПЛЫВАЮЩИХ РЕАКЦИЙ ОТ ПАРТНЁРА -->
+  <div id="reactionsLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-2 flex items-center justify-between gap-3 z-10">
+    <div class="flex items-center gap-3 cursor-pointer" id="logoBtn" title="Вернуться на главный экран">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/25">
+        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
+          Что бы ты выбрал<span class="text-rose-400">?</span> <span class="text-xs font-sans font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 align-middle ml-1">18+</span>
+        </h1>
+        <p class="text-xs text-rose-200/60 mt-0.5 hidden sm:block">Онлайн-игра для пары на двух ноутбуках</p>
+      </div>
+    </div>
+
+    <!-- Индикатор подключения и кнопки управления в шапке -->
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <!-- Статус сети / комнаты -->
+      <div id="connectionStatusBadge" class="px-3 py-1.5 rounded-xl glass-panel text-xs font-medium flex items-center gap-2 border border-white/10">
+        <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="connText" class="text-rose-100/80">Подключение...</span>
+      </div>
+
+      <button id="soundToggleBtn" class="p-2.5 rounded-xl glass-panel text-rose-200/80 hover:text-white hover:border-rose-400/40 transition" title="Включить / выключить звук">
+        <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="soundOffIcon" class="w-5 h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+      </button>
+
+      <button id="openAddModalBtn" class="px-3 py-2.5 rounded-xl glass-panel text-xs sm:text-sm font-medium text-rose-100 hover:border-rose-400/50 transition flex items-center gap-1.5" title="Добавить свою карточку в общую колоду">
+        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="hidden sm:inline">Свой вопрос</span>
+      </button>
+
+      <button id="leaveRoomBtn" class="hidden px-3 py-2.5 rounded-xl glass-panel text-xs sm:text-sm font-medium text-amber-200/90 hover:border-amber-400/50 transition flex items-center gap-1.5" title="Выйти из комнаты или вернуться в лобби">
+        <span>Лобби / Выход</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col justify-center">
+
+    <!-- ЭКРАН 1: ВХОД В МУЛЬТИПЛЕЕР (СОЗДАТЬ КОМНАТУ / ВОЙТИ ПО КОДУ / ЛОКАЛЬНО) -->
+    <section id="portalScreen" class="glass-panel rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto w-full animate-card-enter">
+      <div class="text-center mb-7">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-rose-500/15 text-rose-300 border border-rose-500/30 mb-3">
+          💻 Играйте с двух разных ноутбуков онлайн
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mb-2">
+          Комната на двоих
+        </h2>
+        <p class="text-sm sm:text-base text-rose-100/70 max-w-xl mx-auto">
+          Создайте закрытую комнату, отправьте код или ссылку партнёру и проходите 170+ откровенных карточек с синхронизацией в реальном времени.
+        </p>
+      </div>
+
+      <!-- Поле ввода вашего имени -->
+      <div class="max-w-md mx-auto mb-7">
+        <label for="myNicknameInput" class="block text-xs font-medium text-rose-200/70 uppercase tracking-wider mb-2">
+          Ваше имя в игре
+        </label>
+        <input id="myNicknameInput" type="text" maxlength="20" placeholder="Например: Алекс или Алина"
+          class="w-full rounded-2xl bg-black/45 border border-white/15 px-4 py-3.5 text-base text-white placeholder-white/30 focus:outline-none focus:border-rose-400 transition" />
+      </div>
+
+      <!-- Два главных блока: Создать комнату vs Войти по коду -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-6">
+        <!-- Блок 1: Создать комнату -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-rose-500/15 to-amber-500/5 border border-rose-500/30 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-lg font-bold mb-3 border border-rose-500/30">
+              ✦
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Создать новую комнату</h3>
+            <p class="text-xs text-rose-100/65 leading-relaxed mb-5">
+              Вы станете ведущим (хостом), сможете настроить режим, таймер и отправить ссылку-приглашение второму игроку.
+            </p>
+          </div>
+          <button id="createRoomBtn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition">
+            Создать комнату →
+          </button>
+        </div>
+
+        <!-- Блок 2: Войти по коду -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-black/30 border border-white/10 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center text-lg font-bold mb-3 border border-amber-500/30">
+              🔑
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Войти по коду комнаты</h3>
+            <p class="text-xs text-rose-100/65 leading-relaxed mb-3">
+              Введите 5-значный код, который прислал партнёр, чтобы подключиться к его столу.
+            </p>
+            <input id="joinCodeInput" type="text" maxlength="5" placeholder="КОД (напр. K7M9P)"
+              class="w-full uppercase font-mono tracking-widest text-center text-lg font-bold rounded-xl bg-black/50 border border-white/15 px-4 py-2.5 text-amber-300 placeholder-white/25 focus:outline-none focus:border-amber-400 mb-3" />
+          </div>
+          <button id="joinRoomBtn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition">
+            Подключиться к комнате
+          </button>
+        </div>
+      </div>
+
+      <!-- Разделитель и переход в локальный режим за одним ноутбуком -->
+      <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <span class="text-xs text-white/45">Сидите рядом за одним ноутбуком?</span>
+        <button id="startLocalModeBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-rose-200 transition">
+          Играть вдвоём за одним экраном (Локально)
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ОБЩЕЕ ЛОББИ КОМНАТЫ (ОЖИДАНИЕ ПАРТНЁРА И СИНХРОНИЗИРОВАННЫЕ НАСТРОЙКИ) -->
+    <section id="lobbyScreen" class="hidden glass-panel rounded-3xl p-6 sm:p-9 max-w-4xl mx-auto w-full animate-card-enter">
+      <!-- Шапка лобби с кодом комнаты и кнопками копирования -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10 mb-6">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-300">Закрытая комната</span>
+            <span id="roleBadge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Вы — Хост
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-white/60">Код комнаты:</span>
+            <span id="lobbyRoomCode" class="font-mono text-2xl sm:text-3xl font-extrabold tracking-widest text-white bg-black/40 px-3.5 py-1 rounded-xl border border-white/15 select-all">
+              -----
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="copyCodeBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs sm:text-sm font-semibold text-white transition flex items-center gap-1.5">
+            <span>📋 Скопировать код</span>
+          </button>
+          <button id="copyInviteLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-xs sm:text-sm font-bold text-white shadow-lg shadow-rose-500/20 transition flex items-center gap-1.5">
+            <span>🔗 Ссылка-приглашение</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Статус игроков в лобби (2 слота) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
+        <!-- Игрок 1 (Хост) -->
+        <div class="p-4 rounded-2xl bg-black/35 border border-rose-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-rose-500/20 border border-rose-400 flex items-center justify-center font-bold text-rose-300 text-base" id="lobbyHostAvatar">
+              1
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-rose-300/70">Игрок 1 (Хост)</div>
+              <div class="text-base font-bold text-white" id="lobbyHostName">Ожидание...</div>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> В сети
+          </span>
+        </div>
+
+        <!-- Игрок 2 (Гость) -->
+        <div id="lobbyGuestCard" class="p-4 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-white/5 border border-white/15 flex items-center justify-center font-bold text-white/40 text-base" id="lobbyGuestAvatar">
+              ?
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-amber-300/70">Игрок 2 (Партнёр)</div>
+              <div class="text-base font-bold text-white/60" id="lobbyGuestName">Ожидание партнёра...</div>
+            </div>
+          </div>
+          <span id="lobbyGuestStatus" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/25">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Ждём входа
+          </span>
+        </div>
+      </div>
+
+      <!-- Настройки партии (меняет Хост, Гость видит изменения в реальном времени) -->
+      <div id="lobbySettingsContainer" class="space-y-5 mb-7">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-rose-200/80">Параметры раунда</h3>
+          <span id="guestSettingsHint" class="hidden text-xs text-amber-300/80">Настройки выбирает хост — вы видите их в реальном времени</span>
+        </div>
+
+        <!-- Формат игры + Лимит карт + Таймер -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5">
+            <label class="block text-xs font-medium text-rose-200/70 mb-2">Режим игры</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-playstyle="sync" class="playstyle-btn p-3 rounded-2xl border border-rose-500 bg-rose-500/15 text-left transition">
+                <div class="font-bold text-xs sm:text-sm text-white">🤫 Тайный выбор</div>
+                <p class="text-[11px] text-rose-100/65 mt-0.5">Оба жмут тайно, затем карты вскрываются</p>
+              </button>
+              <button type="button" data-playstyle="turn" class="playstyle-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition">
+                <div class="font-bold text-xs sm:text-sm text-white">⚔️ По очереди</div>
+                <p class="text-[11px] text-rose-100/65 mt-0.5">Отвечаем по очереди с разных экранов</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <label class="block text-xs font-medium text-rose-200/70 mb-2">Количество карт</label>
+            <div class="grid grid-cols-4 gap-1.5" id="deckLimitGrid">
+              <button type="button" data-limit="15" class="limit-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition">15</button>
+              <button type="button" data-limit="30" class="limit-btn p-2.5 rounded-xl border border-rose-500 bg-rose-500/15 text-center text-xs font-bold text-white transition">30</button>
+              <button type="button" data-limit="50" class="limit-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition">50</button>
+              <button type="button" data-limit="0" class="limit-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition">Все</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block text-xs font-medium text-rose-200/70 mb-2">Таймер на ход</label>
+            <div class="grid grid-cols-3 gap-1.5" id="timerModeGrid">
+              <button type="button" data-timer="0" class="timer-btn p-2.5 rounded-xl border border-rose-500 bg-rose-500/15 text-center text-xs font-bold text-white transition">∞</button>
+              <button type="button" data-timer="15" class="timer-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition">15с</button>
+              <button type="button" data-timer="25" class="timer-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition">25с</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Выбор категории и тумблер 18+ хардкор -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <label class="block text-xs font-medium text-rose-200/70">Категория вопросов</label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-1 rounded-full bg-rose-950/60 border border-rose-500/30 hover:border-rose-400/60 transition">
+              <input type="checkbox" id="hardcoreOnlyToggle" class="sr-only peer" />
+              <div class="w-8 h-4 bg-white/15 rounded-full peer peer-checked:bg-rose-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+              <span class="text-xs font-bold text-rose-200">🔥 Только 18+ хардкор (без мягких тем)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="setupModeGrid">
+            <button type="button" data-mode="mix" class="setup-mode-btn p-3 rounded-2xl border border-rose-500 bg-gradient-to-br from-rose-500/20 to-amber-500/10 text-left transition">
+              <div class="text-xs sm:text-sm font-bold text-white">🔥 Микс 18+ (Все темы)</div>
+              <div class="text-[11px] text-rose-200/70 mt-0.5">Смешанная колода для раунда</div>
+            </button>
+            <button type="button" data-mode="1" class="setup-mode-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition">
+              <div class="text-xs sm:text-sm font-bold text-white">✨ 1. Разогрев и флирт</div>
+              <div class="text-[11px] text-rose-200/70 mt-0.5">25 карт • Напряжение и ласки</div>
+            </button>
+            <button type="button" data-mode="2" class="setup-mode-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition">
+              <div class="text-xs sm:text-sm font-bold text-white">💋 2. Страсть и тело</div>
+              <div class="text-[11px] text-rose-200/70 mt-0.5">45 карт • Позы, темп и близость</div>
+            </button>
+            <button type="button" data-mode="3" class="setup-mode-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition">
+              <div class="text-xs sm:text-sm font-bold text-white">🔞 3. Без тормозов (18+)</div>
+              <div class="text-[11px] text-rose-200/70 mt-0.5">60 карт • Орал, фетиши, BDSM</div>
+            </button>
+            <button type="button" data-mode="4" class="setup-mode-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition sm:col-span-2 lg:col-span-2">
+              <div class="text-xs sm:text-sm font-bold text-white">🌙 4. Экстрим и фантазии</div>
+              <div class="text-[11px] text-rose-200/70 mt-0.5">40 карт • Смелые локации, ролевые игры, риск</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопка старта игры (для Хоста) или сообщение ожидания (для Гостя) -->
+      <div id="hostStartWrap">
+        <button id="startOnlineGameBtn" type="button" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-rose-600 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white font-bold text-base sm:text-lg shadow-xl shadow-rose-600/30 transition">
+          Начать синхронную игру →
+        </button>
+      </div>
+      <div id="guestWaitWrap" class="hidden text-center py-3.5 px-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm font-semibold">
+        ⏳ Ожидаем, когда хост нажмёт «Начать игру»...
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: ИГРОВОЕ ПОЛЕ (СИНХРОННОЕ ИЛИ ЛОКАЛЬНОЕ) -->
+    <section id="gameScreen" class="hidden w-full flex flex-col gap-4">
+
+      <!-- Статус-бар: игроки, статус выбора партнёра, таймер и счётчики -->
+      <div class="glass-panel rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Статус текущего хода / готовности -->
+        <div class="flex items-center gap-3">
+          <div id="turnAvatar" class="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-400 flex items-center justify-center font-bold text-rose-300 text-sm">
+            ♥
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-rose-200/60" id="turnSubLabel">Статус раунда</div>
+            <div class="text-sm sm:text-base font-bold text-white flex flex-wrap items-center gap-2">
+              <span id="currentPlayerName">Тайный выбор</span>
+              <span id="partnerStatusPill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                Партнёр думает...
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Индикатор таймера (если включён) -->
+        <div id="timerDisplayBox" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-black/40 border border-rose-500/30">
+          <span class="text-xs text-rose-300/80">⏱</span>
+          <span id="timerSecondsText" class="font-mono font-bold text-base text-white">15</span>
+          <span class="text-xs text-white/50">сек</span>
+        </div>
+
+        <!-- Счётчики статистики -->
+        <div class="flex items-center gap-4 sm:gap-5 text-xs sm:text-sm">
+          <div class="text-center">
+            <div class="text-rose-200/50 text-[11px]">Карта</div>
+            <div class="font-bold text-white"><span id="answeredCount">1</span> <span class="text-white/40 font-normal">/ <span id="totalDeckCount">30</span></span></div>
+          </div>
+          <div id="matchCounterBox" class="text-center border-l border-white/10 pl-4">
+            <div class="text-amber-200/60 text-[11px]">Совпадений</div>
+            <div class="font-bold text-amber-400" id="matchesCount">0</div>
+          </div>
+          <div class="text-center border-l border-white/10 pl-4">
+            <div class="text-rose-200/50 text-[11px]">Штрафов</div>
+            <div class="font-bold text-rose-400" id="penaltyCount">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ОСНОВНАЯ КАРТОЧКА ДИЛЕММЫ -->
+      <div id="cardContainer" class="glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden animate-card-enter">
+        <!-- Полоска прогресса таймера сверху карточки -->
+        <div id="timerProgressWrap" class="hidden absolute top-0 left-0 right-0 h-1 bg-white/5">
+          <div id="timerProgressBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+        </div>
+
+        <!-- Бейдж категории и код комнаты -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="cardCategoryBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-rose-200 border border-white/10">
+            ✨ Разогрев и флирт
+          </span>
+          <span id="cardNumberBadge" class="text-xs font-mono text-white/40">
+            Комната: Локально
+          </span>
+        </div>
+
+        <h2 class="font-serif text-xl sm:text-2xl md:text-3xl font-bold text-center text-white mb-6 sm:mb-7">
+          Что бы ты выбрал<span class="text-rose-400">?</span>
+        </h2>
+
+        <!-- Две большие кнопки выбора (Вариант А и Вариант Б) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 relative items-stretch">
+          <!-- Вариант А -->
+          <button id="optionABtn" type="button" class="option-card rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between min-h-[160px] sm:min-h-[200px] group relative">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-sm border border-rose-500/30 group-hover:bg-rose-500 group-hover:text-white transition">
+                А
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-white/35">
+                <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">←</kbd>
+              </span>
+            </div>
+            <p id="optionAText" class="text-base sm:text-lg md:text-xl font-semibold text-white leading-snug my-auto">
+              Загрузка варианта...
+            </p>
+            <div id="optionATag" class="mt-4 text-xs font-semibold text-rose-300 opacity-0 transition-opacity">
+              Выбрано ✓
+            </div>
+          </button>
+
+          <!-- Разделитель "ИЛИ" по центру -->
+          <div class="md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 z-10 flex items-center justify-center my-[-6px] md:my-0 pointer-events-none">
+            <span class="px-3 py-1 rounded-full bg-[#1a0e17] border border-white/15 text-xs font-extrabold tracking-widest text-amber-300 shadow-lg">
+              ИЛИ
+            </span>
+          </div>
+
+          <!-- Вариант Б -->
+          <button id="optionBBtn" type="button" class="option-card rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between min-h-[160px] sm:min-h-[200px] group relative">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-sm border border-amber-500/30 group-hover:bg-amber-500 group-hover:text-black transition">
+                Б
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-white/35">
+                <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10">→</kbd>
+              </span>
+            </div>
+            <p id="optionBText" class="text-base sm:text-lg md:text-xl font-semibold text-white leading-snug my-auto">
+              Загрузка варианта...
+            </p>
+            <div id="optionBTag" class="mt-4 text-xs font-semibold text-amber-300 opacity-0 transition-opacity">
+              Выбрано ✓
+            </div>
+          </button>
+        </div>
+
+        <!-- Баннер результата вскрытия карт -->
+        <div id="syncResultBanner" class="hidden mt-6 p-4 rounded-2xl border text-center transition-all">
+          <div id="syncResultTitle" class="font-bold text-base sm:text-lg"></div>
+          <p id="syncResultDesc" class="text-xs sm:text-sm mt-1 opacity-85"></p>
+        </div>
+
+        <!-- Панель быстрых эмодзи-реакций в реальном времени -->
+        <div id="reactionBar" class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="text-xs text-white/45 mr-1 hidden sm:inline">Реакция партнёру:</span>
+            <button type="button" data-emoji="🔥" class="reaction-send-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-lg transition transform active:scale-90">🔥</button>
+            <button type="button" data-emoji="😈" class="reaction-send-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-lg transition transform active:scale-90">😈</button>
+            <button type="button" data-emoji="👀" class="reaction-send-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-lg transition transform active:scale-90">👀</button>
+            <button type="button" data-emoji="💋" class="reaction-send-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-lg transition transform active:scale-90">💋</button>
+            <button type="button" data-emoji="💦" class="reaction-send-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-lg transition transform active:scale-90">💦</button>
+            <button type="button" data-emoji="🤭" class="reaction-send-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-lg transition transform active:scale-90">🤭</button>
+          </div>
+
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button id="penaltyBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <span>🔥 Штраф 18+</span>
+            </button>
+
+            <button id="nextCardBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white text-velvet-950 hover:bg-rose-100 font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-md">
+              <span>Дальше</span>
+              <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-black/10 text-black/70">Space</kbd>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Подсказка по управлению с клавиатуры -->
+      <div class="hidden sm:flex items-center justify-center gap-6 text-xs text-white/40">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">←</kbd> Выбрать А</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">→</kbd> Выбрать Б</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">Пробел</kbd> Следующая карта</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/60">S</kbd> Штрафное задание</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПОДВАЛ -->
+  <footer class="w-full max-w-6xl mx-auto px-4 py-3 text-center text-[11px] text-white/30">
+    Синхронизация в реальном времени между браузерами • Играйте по взаимному согласию (18+)
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО 1: ШТРАФНОЕ ПИКАНТНОЕ ЗАДАНИЕ (СИНХРОНИЗИРУЕТСЯ НА ОБА НОУТБУКА) -->
+  <div id="penaltyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full border border-rose-500/40 text-center animate-card-enter">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 mx-auto flex items-center justify-center text-2xl mb-4 shadow-lg shadow-rose-500/30">
+        🔥
+      </div>
+      <div class="text-xs font-bold uppercase tracking-widest text-rose-400 mb-1">
+        Штраф для: <span id="penaltyTargetName">Игрока</span>
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-white mb-3">
+        Пикантное задание 18+
+      </h3>
+      <div class="bg-black/40 rounded-2xl p-5 border border-white/10 mb-6">
+        <p id="penaltyTaskText" class="text-base sm:text-lg font-medium text-rose-50 leading-relaxed">
+          Загрузка задания...
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="anotherPenaltyBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition">
+          Другое задание ↻
+        </button>
+        <button id="completePenaltyBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-sm font-bold shadow-lg shadow-rose-500/25 transition">
+          Выполнено! Дальше →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО 2: ДОБАВИТЬ СВОЮ КАРТОЧКУ В ОБЩУЮ КОЛОДУ -->
+  <div id="addCardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-white/15 animate-card-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-white">Добавить свою карточку</h3>
+        <button id="closeAddModalBtn" type="button" class="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition">
+          ✕
+        </button>
+      </div>
+      <form id="addCardForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-rose-200/70 uppercase tracking-wider mb-1.5">Категория</label>
+          <select id="customCategorySelect" class="w-full rounded-xl bg-black/50 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400">
+            <option value="1">✨ 1. Разогрев и флирт</option>
+            <option value="2">💋 2. Страсть и тело</option>
+            <option value="3" selected>🔞 3. Без тормозов (18+)</option>
+            <option value="4">🌙 4. Экстрим и фантазии</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-rose-300 uppercase tracking-wider mb-1.5">Вариант А</label>
+          <input id="customOptionA" type="text" required maxlength="160" placeholder="Например: Долгий поцелуй в лифте..."
+            class="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-rose-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-amber-300 uppercase tracking-wider mb-1.5">Вариант Б</label>
+          <input id="customOptionB" type="text" required maxlength="160" placeholder="Например: Страстный танец на кухне..."
+            class="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-rose-400" />
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" id="cancelAddModalBtn" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm text-white/75 transition">
+            Отмена
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-sm font-bold shadow-lg">
+            Добавить в колоду
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО 3: ИТОГИ ПАРТИИ И СОВМЕСТИМОСТЬ -->
+  <div id="deckFinishedModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-amber-400/40 animate-card-enter">
+      <div class="text-4xl mb-2">🥂</div>
+      <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-1">
+        Раунд завершён!
+      </h3>
+      <p class="text-xs sm:text-sm text-rose-100/75 mb-5">
+        Вот ваши результаты совместимости за эту партию:
+      </p>
+
+      <!-- Блок итоговой статистики партии -->
+      <div class="bg-black/40 rounded-2xl p-4 border border-white/10 mb-5 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <div class="text-[11px] text-white/50">Карт сыграно</div>
+          <div class="text-lg font-bold text-white" id="finalAnsweredStat">0</div>
+        </div>
+        <div class="border-x border-white/10">
+          <div class="text-[11px] text-amber-300/80">Совместимость</div>
+          <div class="text-lg font-bold text-amber-400" id="finalMatchesStat">0%</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-rose-300/80">Штрафов</div>
+          <div class="text-lg font-bold text-rose-400" id="finalPenaltiesStat">0</div>
+        </div>
+      </div>
+
+      <!-- Список совпавших желаний -->
+      <div id="matchedListContainer" class="hidden text-left mb-5">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">🔥 Ваши совпавшие желания:</div>
+        <div id="matchedItemsList" class="max-h-36 overflow-y-auto space-y-1.5 pr-1 text-xs text-rose-100/85"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="backToLobbyBtn" type="button" class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-sm shadow-lg">
+          Сыграть ещё раз в этой комнате ↻
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST-УВЕДОМЛЕНИЕ -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastText" class="px-4 py-2.5 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-semibold shadow-xl border border-rose-400/40">
+      Уведомление
+    </div>
+  </div>
+
+  <!-- МОДУЛЬНЫЙ СКРИПТ С FIREBASE FIRESTORE И ЛОГИКОЙ МУЛЬТИПЛЕЕРА -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * 170 УНИКАЛЬНЫХ ОТКРОВЕННЫХ КАРТОЧЕК (18+)
+     */
+    const BASE_CARDS = [
+      // --- КАТЕГОРИЯ 1: РАЗОГРЕВ И ФЛИРТ (25 карточек) ---
+      { id: 1, cat: 1, a: "Медленный поцелуй в шею сзади, пока партнёр занят своими делами", b: "Долгий голодный поцелуй в губы, прижав партнёра к стене" },
+      { id: 2, cat: 1, a: "Шёпот на ухо в людном месте о том, что вы сделаете друг с другом дома", b: "Тайное прикосновение к внутренней стороне бедра под столом в кафе" },
+      { id: 3, cat: 1, a: "Получить днём откровенное текстовое описание твоих желаний на вечер", b: "Получить голосовое сообщение с тяжёлым дыханием и интимным шёпотом" },
+      { id: 4, cat: 1, a: "Встретить партнёра с работы в одном только расстёгнутом халате или рубашке", b: "Встретить партнёра в соблазнительном нижнем белье прямо у входной двери" },
+      { id: 5, cat: 1, a: "Расслабляющий массаж спины и поясницы тёплым маслом без одежды", b: "Чувственный массаж бёдер и ягодиц, постепенно переходящий в ласки" },
+      { id: 6, cat: 1, a: "Лёгкое покусывание мочки уха и шеи до мурашек", b: "Медленные влажные поцелуи от ключиц вниз к животу" },
+      { id: 7, cat: 1, a: "Совместный горячий душ с намыливанием друг друга", b: "Совместная ванна с пеной, свечами и ласками под водой" },
+      { id: 8, cat: 1, a: "Сыграть в гляделки вплотную, пока кто-то не сорвётся на поцелуй", b: "Дразнить друг друга лёгкими касаниями губ, не начиная полноценный поцелуй" },
+      { id: 9, cat: 1, a: "Снять одежду с партнёра максимально медленно, целуя каждый открытый участок", b: "Сорвать одежду в порыве нетерпения за несколько секунд" },
+      { id: 10, cat: 1, a: "Медленный танец в полумраке, тесно прижавшись бедрами друг к другу", b: "Усадить партнёра к себе на колени лицом к лицу и целовать" },
+      { id: 11, cat: 1, a: "Утреннее пробуждение от нежных поцелуев и прикосновений партнёра", b: "Поздняя ночь, когда сон как рукой сняло от нарастающего возбуждения" },
+      { id: 12, cat: 1, a: "Провести кубиком льда по шее, груди и животу партнёра", b: "Согревать кожу партнёра горячим дыханием и губами" },
+      { id: 13, cat: 1, a: "Дразнить партнёра через тонкую ткань белья, не снимая его", b: "Сразу избавиться от любого белья, чтобы чувствовать только кожу" },
+      { id: 14, cat: 1, a: "Ответить честно на самый неприличный вопрос о своих эротических мыслях", b: "Показать без слов, чего именно тебе сейчас хочется" },
+      { id: 15, cat: 1, a: "Поцелуй в лифте, пока камера не видит или пока двери едут между этажами", b: "Страстный поцелуй на тёмном балконе или террасе" },
+      { id: 16, cat: 1, a: "Быть тем, кто задаёт тон и начинает соблазнение", b: "Позволить партнёру полностью завладеть твоим вниманием и телом" },
+      { id: 17, cat: 1, a: "Нежные поглаживания кончиками пальцев по всему телу", b: "Крепкие, властные объятия, от которых перехватывает дыхание" },
+      { id: 18, cat: 1, a: "Устроить вечер без телефонов и одежды с самого порога", b: "Играть в «нельзя трогать ниже пояса» первые 15 минут вечера" },
+      { id: 19, cat: 1, a: "Оставить заметный след от поцелуя на шее или груди партнёра", b: "Получить такой след на себе как знак страсти" },
+      { id: 20, cat: 1, a: "Шёпотом перечислить вслух три места на теле партнёра, которые хочешь поцеловать", b: "Поцеловать эти три места без единого предупреждения" },
+      { id: 21, cat: 1, a: "Прижаться обнажённой спиной к обнажённой груди партнёра в постели", b: "Лежать лицом к лицу, переплетя ноги и не отрывая взгляда" },
+      { id: 22, cat: 1, a: "Попросить партнёра поцеловать тебя так, как он/она ещё никогда не целовал(а)", b: "Удивить партнёра новым страстным приёмом в поцелуе" },
+      { id: 23, cat: 1, a: "Флиртовать с партнёром весь вечер так, будто вы только познакомились в баре", b: "Вести себя как любовники, которые не виделись целый месяц" },
+      { id: 24, cat: 1, a: "Ласки руками под одеялом во время просмотра фильма", b: "Выключить фильм на пятой минуте и перебраться в спальню" },
+      { id: 25, cat: 1, a: "Задержать дыхание от близкого контакта за миллиметр до поцелуя", b: "Сразу впиться в губы партнёра с полной отдачей" },
+
+      // --- КАТЕГОРИЯ 2: СТРАСТЬ И ТЕЛО (45 карточек) ---
+      { id: 26, cat: 2, a: "Долгая, тягучая прелюдия на 30–40 минут с изучением каждого сантиметра тела", b: "Стремительный, жёсткий и страстный секс без долгих вступлений" },
+      { id: 27, cat: 2, a: "Поза «сверху» (наездница / обратная наездница), где ты полностью задаёшь ритм", b: "Поза «сзади» (догги-стайл) с глубоким проникновением и хватом за талию" },
+      { id: 28, cat: 2, a: "Заниматься сексом перед большим зеркалом, наблюдая за каждым движением", b: "Заниматься сексом в полной темноте, обостряя тактильные ощущения" },
+      { id: 29, cat: 2, a: "Глубокий зрительный контакт глаза в глаза в самый пиковый момент оргазма", b: "Зажмуриться и запрокинуть голову, полностью отдаваясь волне наслаждения" },
+      { id: 30, cat: 2, a: "Нежный, чувственный секс с обилием поцелуев и ласковых слов", b: "Грубый, животный секс с шлепками, хватом за волосы и напором" },
+      { id: 31, cat: 2, a: "Секс на краю кровати или на высоком столе, когда один стоит, а второй лежит", b: "Секс стоя у стены или у окна с поддержкой под бёдра" },
+      { id: 32, cat: 2, a: "Довести партнёра до оргазма руками и губами ещё до основного акта", b: "Кончить одновременно во время основного акта" },
+      { id: 33, cat: 2, a: "Медленные, глубокие фрикции с паузами на самом пике", b: "Максимально быстрый, бешеный темп до полного изнеможения" },
+      { id: 34, cat: 2, a: "Секс ранним утром в полусне, когда тела ещё тёплые после ночи", b: "Горячий секс глубокой ночью, когда соседи уже спят" },
+      { id: 35, cat: 2, a: "Миссионерская поза с ногами партнёра на плечах для максимальной глубины", b: "Поза «ложки» на боку для ленивого, но очень глубокого и долгого секса" },
+      { id: 36, cat: 2, a: "Чтобы партнёр крепко сжимал твои ягодицы и бёдра во время толчков", b: "Чтобы партнёр удерживал твои запястья прижатыми к матрасу" },
+      { id: 37, cat: 2, a: "Второй заход через 10 минут после первого оргазма", b: "Один долгий марафон на час с несколькими сменами поз" },
+      { id: 38, cat: 2, a: "Ласки груди и сосков губами и языком в течение десяти минут", b: "Интенсивные ласки самой интимной зоны без отвлечения на остальное тело" },
+      { id: 39, cat: 2, a: "Громко стонать и не сдерживать ни единого звука", b: "Пытаться сдерживать крики, кусая подушку или плечо партнёра" },
+      { id: 40, cat: 2, a: "Секс в душе под горячими струями воды", b: "Секс на кухонном столе или диване в гостиной" },
+      { id: 41, cat: 2, a: "Использовать много смазки для невероятного скольжения и новых ощущений", b: "Естественная влажность и максимальное трение тел" },
+      { id: 42, cat: 2, a: "Чтобы партнёр вслух комментировал, как ему/ей хорошо прямо в процессе", b: "Чтобы партнёр отдавал короткие властные команды («Ближе», «Не останавливайся»)" },
+      { id: 43, cat: 2, a: "Попробовать новую акробатическую позу из Камасутры ради эксперимента", b: "Отработать любимую проверенную позу до гарантированного экстаза" },
+      { id: 44, cat: 2, a: "Лёгкие шлепки по ягодицам во время позы сзади", b: "Царапать спину и плечи партнёра в момент приближения к пику" },
+      { id: 45, cat: 2, a: "Дразнить друг друга входом и выходом без глубоких толчков первые пару минут", b: "Войти сразу на всю глубину и задать мощный ритм" },
+      { id: 46, cat: 2, a: "Секс в чулках / красивом белье, которое не снимается до конца", b: "Полная нагота без единой нитки на обоих" },
+      { id: 47, cat: 2, a: "Чтобы партнёр активно двигался навстречу каждому толчку", b: "Чтобы партнёр полностью расслабился и принимал все движения" },
+      { id: 48, cat: 2, a: "Стимулировать клитор / чувствительные зоны пальцами прямо во время проникновения", b: "Сосредоточиться исключительно на ощущениях внутри" },
+      { id: 49, cat: 2, a: "Остановиться за секунду до оргазма (эджинг), чтобы через минуту кончить втрое ярче", b: "Не тормозить ни на секунду и отдаться первому же мощному оргазму" },
+      { id: 50, cat: 2, a: "Секс на полу на мягком ковре или пледе", b: "Секс в кресле или на диване лицом к лицу" },
+      { id: 51, cat: 2, a: "Чтобы партнёр целовал тебя в губы прямо в момент твоего оргазма", b: "Чтобы партнёр смотрел на твоё лицо в момент разрядки" },
+      { id: 52, cat: 2, a: "Спонтанный быстрый секс за 7 минут, когда очень захотелось здесь и сейчас", b: "Основательная сессия с прелюдией, сменой белья и несколькими оргазмами" },
+      { id: 53, cat: 2, a: "Поза «обратная наездница», когда партнёр любуется спиной и ягодицами", b: "Классическая поза «наездница» с плотным контактом грудь к груди" },
+      { id: 54, cat: 2, a: "Лёгкое придушивание рукой за шею (по обоюдному согласию и в рамках комфорта)", b: "Крепкий захват за талию и бёдра без прикосновения к шее" },
+      { id: 55, cat: 2, a: "Секс под ритмичную басовитую музыку", b: "Секс в полной тишине, где слышны только шлепки тел и дыхание" },
+      { id: 56, cat: 2, a: "Получить серию множественных оргазмов за одну ночь", b: "Испытать один сокрушительный оргазм, после которого дрожат ноги" },
+      { id: 57, cat: 2, a: "Чтобы партнёр направлял твои бёдра своими руками в нужном ему/ей темпе", b: "Самому/самой диктовать скорость и глубину движениями таза" },
+      { id: 58, cat: 2, a: "Ласки промежности и внутренней стороны бёдер языком и губами", b: "Ласки руками с разным нажимом и скоростью" },
+      { id: 59, cat: 2, a: "Секс при ярком дневном свете у окна", b: "Секс в полумраке при свете одной свечи или гирлянды" },
+      { id: 60, cat: 2, a: "Попросить партнёра сделать пожёстче и глубже", b: "Попросить партнёра замедлиться и сделать максимально нежно" },
+      { id: 61, cat: 2, a: "Оставаться внутри друг друга ещё пару минут после оргазма, обнимаясь", b: "Сразу перевести дух, поцеловаться и пойти в душ вместе" },
+      { id: 62, cat: 2, a: "Секс на стиральной машине во время отжима", b: "Секс в коридоре у входной двери сразу после возвращения домой" },
+      { id: 63, cat: 2, a: "Чтобы партнёр целовал и покусывал твои плечи и лопатки сзади", b: "Чтобы партнёр смотрел тебе в глаза и шептал комплименты твоему телу" },
+      { id: 64, cat: 2, a: "Дразнить партнёра своим телом, медленно двигаясь бёдрами на нём/ней", b: "Взять инициативу и двигаться максимально активно" },
+      { id: 65, cat: 2, a: "Использовать подушку под бёдра для нового угла проникновения", b: "Экспериментировать с высотой и опорой у края кровати" },
+      { id: 66, cat: 2, a: "Секс с завязанными глазами, когда не знаешь, в какой момент и куда войдёт партнёр", b: "Контролировать глазами каждое движение и реакцию партнёра" },
+      { id: 67, cat: 2, a: "Долгий петтинг и взаимная мастурбация до полного изнеможения", b: "Сразу перейти к полноценному проникновению" },
+      { id: 68, cat: 2, a: "Похвалить партнёра вслух за то, как круто он/она двигается", b: "Показать своё удовольствие громким стоном и крепким объятием" },
+      { id: 69, cat: 2, a: "Секс после лёгкого бокала вина для полного раскрепощения", b: "Секс на абсолютно трезвую голову с максимальной остротой нервных окончаний" },
+      { id: 70, cat: 2, a: "Устроить ночь полного послушания желаниям партнёра", b: "Устроить ночь, где партнёр исполняет только твои прихоти" },
+
+      // --- КАТЕГОРИЯ 3: БЕЗ ТОРМОЗОВ 18+ (60 карточек) ---
+      { id: 71, cat: 3, a: "Долгий, глубокий минет / куннилингус до самого оргазма без перехода к обычному сексу", b: "Оральные ласки как горячий разогрев перед основным сексом" },
+      { id: 72, cat: 3, a: "Поза «69», где вы одновременно доводите друг друга языком и губами", b: "Оральные ласки по очереди, чтобы каждый мог полностью сосредоточиться на кайфе" },
+      { id: 73, cat: 3, a: "Кончить на тело партнёра (на грудь, живот или ягодицы) на его/её глазах", b: "Кончить внутрь (при полной защите и взаимном согласии)" },
+      { id: 74, cat: 3, a: "Глубокий минет / интенсивный куннилингус с контролем головы руками партнёра", b: "Оральные ласки в собственном темпе без направляющих рук" },
+      { id: 75, cat: 3, a: "Попробовать анальные ласки (римминг, пальцы или маленькую пробку) в прелюдии", b: "Ограничиться классическими зонами, но довести их стимуляцию до максимума" },
+      { id: 76, cat: 3, a: "Использовать вибратор прямо во время секса для двойной стимуляции", b: "Использовать наручники, бондаж-ленты или плётку для лёгкого BDSM" },
+      { id: 77, cat: 3, a: "Грязные разговоры (dirty talk) с самыми откровенными словами в разгар секса", b: "Молчаливая, напряжённая страсть, где говорят только стоны и шлепки" },
+      { id: 78, cat: 3, a: "Связать партнёру руки за спиной и делать с его/её телом всё, что захочешь", b: "Оказаться связанным/связанной и полностью беспомощным от возбуждения" },
+      { id: 79, cat: 3, a: "Разбудить партнёра посреди ночи оральными ласками", b: "Разбудить партнёра страстным проникновением в позе «ложки»" },
+      { id: 80, cat: 3, a: "Попробовать лёгкий фейс-ситтинг (сесть лицом на губы партнёра)", b: "Оральные ласки стоя на коленях перед партнёром" },
+      { id: 81, cat: 3, a: "Секс с анальной пробкой внутри для невероятной тесноты и новых ощущений", b: "Анальный секс с обильной смазкой и неспешной подготовкой" },
+      { id: 82, cat: 3, a: "Посмотреть вдвоём горячее порно для вдохновения и повторить увиденное", b: "Снять собственное хоум-видео только для ваших двоих глаз" },
+      { id: 83, cat: 3, a: "Взаимная мастурбация глядя друг другу в глаза в десяти сантиметрах друг от друга", b: "Мастурбировать партнёру рукой, глядя на его/её реакцию" },
+      { id: 84, cat: 3, a: "Использовать съедобную смазку или взбитые сливки на самых интимных местах", b: "Использовать разогревающую или охлаждающую интимную смазку" },
+      { id: 85, cat: 3, a: "Жёсткий секс в позе «сзади» с хватом за волосы и шлепками по ягодицам", b: "Глубокий секс лицом к лицу с укусами в шею и плечи" },
+      { id: 86, cat: 3, a: "Чтобы партнёр приказал тебе встать на колени и выполнить его/её желание", b: "Самому/самой отдать такой приказ партнёру" },
+      { id: 87, cat: 3, a: "Довести партнёра до оргазма исключительно языком, не используя руки", b: "Довести партнёра до оргазма исключительно пальцами и ладонями" },
+      { id: 88, cat: 3, a: "Поиграть в «господина/госпожу и послушного раба» на один вечер", b: "Полное равноправие, где вы оба по очереди перехватываете власть" },
+      { id: 89, cat: 3, a: "Кончить в рот партнёру / принять финал орально (по взаимному желанию)", b: "Финал на грудь, живот или в поцелуе сразу после разрядки" },
+      { id: 90, cat: 3, a: "Использовать вибропулю с дистанционным пультом на прогулке или в ресторане", b: "Использовать игрушки исключительно дома в спальне" },
+      { id: 91, cat: 3, a: "Секс втроём (МЖМ или ЖМЖ) в ваших самых смелых фантазиях", b: "Эксклюзивная страсть только вдвоём, но без единого табу" },
+      { id: 92, cat: 3, a: "Лёгкая порка ладонью или шлёпалкой до румянца на ягодицах", b: "Ласки пером, шёлком и кончиками пальцев до дрожи" },
+      { id: 93, cat: 3, a: "Фут-фетиш: ласки ступней, пальцев ног и поцелуи от щиколоток вверх", b: "Акцент исключительно на груди, ягодицах и гениталиях" },
+      { id: 94, cat: 3, a: "Попросить партнёра вслух описать самую пошлую фантазию с твоим участием", b: "Описать партнёру свою самую неприличную фантазию без цензуры" },
+      { id: 95, cat: 3, a: "Секс перед открытым окном ночью (на высоком этаже или в уединённом доме)", b: "Секс на балконе или террасе под покровом ночи" },
+      { id: 96, cat: 3, a: "Двойная стимуляция (проникновение + игрушка или пальцы одновременно)", b: "Максимально глубокий и медленный фокус на одном ощущении" },
+      { id: 97, cat: 3, a: "Чтобы партнёр полностью управлял твоим телом, пока у тебя завязаны глаза и связаны руки", b: "Быть тем, кто полностью распоряжается телом партнёра" },
+      { id: 98, cat: 3, a: "Секс на заднем сиденье автомобиля на ночной парковке или в лесу", b: "Секс в номере отеля у панорамного окна" },
+      { id: 99, cat: 3, a: "Использовать кубик льда во рту во время оральных ласк", b: "Сделать глоток тёплого чая или вина перед оральными ласками" },
+      { id: 100, cat: 3, a: "Попробовать секс с кляпом или повязкой на рот, чтобы слышать только мычание", b: "Слышать каждое пошлое слово и громкий стон партнёра" },
+      { id: 101, cat: 3, a: "Быстрый секс в туалете клуба, ресторана или самолёта (риск адреналина)", b: "Долгий секс дома без риска, но с максимальной развратностью" },
+      { id: 102, cat: 3, a: "Чтобы партнёр кончил на тебя сразу после того, как довёл тебя до оргазма", b: "Кончить первым/первой, а затем довести партнёра руками или ртом" },
+      { id: 103, cat: 3, a: "Ласки сосков зажимами или лёгкими прикусываниями", b: "Нежные круговые ласки сосков влажным языком" },
+      { id: 104, cat: 3, a: "Сыграть в «проигравший выполняет любое интимное желание без права отказа»", b: "Исполнить по одному самому смелому желанию друг друга за вечер" },
+      { id: 105, cat: 3, a: "Секс без прелюдии: сразу нагнуться или лечь и принять партнёра", b: "Прелюдия длительностью в целый час с тремя остановками на пике" },
+      { id: 106, cat: 3, a: "Попробовать сквирт / максимально мощную стимуляцию точки G", b: "Сфокусироваться на мощном клиторальном / головчатом оргазме" },
+      { id: 107, cat: 3, a: "Остаться без трусиков на свидании в ресторане и прошептать об этом партнёру", b: "Надеть под верхнюю одежду максимально откровенный БДСМ-комплект" },
+      { id: 108, cat: 3, a: "Секс в позе «наездница» с одновременной стимуляцией сзади руками", b: "Секс в позе «догги» с упором грудью в матрас и приподнятым тазом" },
+      { id: 109, cat: 3, a: "Чтобы партнёр гладил и ласкал тебя, пока ты кончаешь от игрушки", b: "Чтобы партнёр сам доводил тебя до финала своим телом" },
+      { id: 110, cat: 3, a: "Сделать партнёру эротический массаж всего тела с интимным финалом (боди-массаж)", b: "Получить такой боди-массаж от партнёра" },
+      { id: 111, cat: 3, a: "Секс в палатке на природе или на ночном пляже", b: "Секс в джакузи или сауне" },
+      { id: 112, cat: 3, a: "Говорить партнёру в процессе, кому принадлежит его/её тело сегодня ночью", b: "Услышать от партнёра властное «Сегодня ты полностью мой/моя»" },
+      { id: 113, cat: 3, a: "Попробовать страпон / пеггинг или смену привычных ролей в постели", b: "Классическое распределение ролей, но с максимальной жесткостью" },
+      { id: 114, cat: 3, a: "Секс на кухонной столешнице с раздвинутыми ногами", b: "Секс в кресле, когда партнёр сидит сверху лицом к тебе" },
+      { id: 115, cat: 3, a: "Довести партнёра до дрожи в коленях долгим куннилингусом / минетом стоя", b: "Довести партнёра до оргазма лёжа в максимально расслабленной позе" },
+      { id: 116, cat: 3, a: "Снять на телефон короткий интимный ролик и тут же пересмотреть его вдвоём", b: "Сделать пару горячих фото на память в закрытую папку" },
+      { id: 117, cat: 3, a: "Использовать горячий воск от специальной массажной свечи на кожу", b: "Использовать холодный металл или стекло интимных игрушек" },
+      { id: 118, cat: 3, a: "Секс с проникновением в промежность / между бёдер или груди", b: "Классическое глубокое проникновение без остановки" },
+      { id: 119, cat: 3, a: "Попросить партнёра кончить так, чтобы ты всё видел(а) в деталях", b: "Почувствовать пульсацию оргазма партнёра внутри себя" },
+      { id: 120, cat: 3, a: "Оральные ласки сразу после душа", b: "Оральные ласки в разгар страсти, когда оба уже разгорячены" },
+      { id: 121, cat: 3, a: "Устроить марафон из трёх оргазмов подряд для одного из вас", b: "Сделать так, чтобы оба кончили минимум по два раза за ночь" },
+      { id: 122, cat: 3, a: "Попробовать ласки двумя игрушками одновременно", b: "Использовать только язык, пальцы и своё тело" },
+      { id: 123, cat: 3, a: "Секс на балконе отеля в отпуске", b: "Секс на диване в гостиной, пока в соседней комнате никого нет, но двери открыты" },
+      { id: 124, cat: 3, a: "Чтобы партнёр притянул тебя за волосы к себе во время поцелуя или оральных ласк", b: "Самому/самой задавать угол и глубину движениями рук" },
+      { id: 125, cat: 3, a: "Обсудить и попробовать самый смелый фетиш, в котором раньше боялись признаться", b: "Воплотить самую горячую фантазию из тех, что уже обсуждали" },
+      { id: 126, cat: 3, a: "Секс под громкий звук дождя при открытом окне", b: "Секс в полной тишине, чтобы не разбудить никого за стеной" },
+      { id: 127, cat: 3, a: "Ласкать себя на глазах у возбуждённого партнёра, не давая ему/ей прикоснуться", b: "Смотреть, как партнёр доводит себя до пика прямо перед тобой" },
+      { id: 128, cat: 3, a: "Секс с использованием повязки на глаза и наушников с музыкой (сенсорная депривация)", b: "Полный контакт всех органов чувств при ярком свете" },
+      { id: 129, cat: 3, a: "Попробовать позу «ножницы» или боковое переплетение для невероятного трения", b: "Поза «наездница» с наклоном вперёд для плотного контакта" },
+      { id: 130, cat: 3, a: "Закончить эту игру прямо сейчас и перейти к самому жёсткому и страстному сексу", b: "Доиграть ещё пару карточек, чтобы распалить себя до предела" },
+
+      // --- КАТЕГОРИЯ 4: ЭКСТРИМ И ФАНТАЗИИ (40 карточек) ---
+      { id: 131, cat: 4, a: "Ролевая игра «Строгий босс и провинившийся подчинённый в кабинете»", b: "Ролевая игра «Незнакомцы в отеле, которые решили провести одну ночь без имён»" },
+      { id: 132, cat: 4, a: "Быстрый секс в примерочной большого магазина одежды", b: "Быстрый секс в пустом кинотеатре на последнем ряду" },
+      { id: 133, cat: 4, a: "Секс в купе ночного поезда под стук колёс", b: "Секс в туалете самолёта во время ночного перелёта" },
+      { id: 134, cat: 4, a: "Сыграть в «незнакомцев»: встретиться в баре, флиртовать и уехать в отель", b: "Сыграть в «тайных любовников», у которых есть всего 20 минут до прихода мужа/жены" },
+      { id: 135, cat: 4, a: "Снять секс на камеру со штатива со стороны", b: "Снять секс от первого лица (POV) на телефон" },
+      { id: 136, cat: 4, a: "Риск быть застуканными: секс на природе в лесу или парке вдали от тропинок", b: "Секс на ночном пляже у самой кромки воды" },
+      { id: 137, cat: 4, a: "Ролевая игра «Врач / медсестра и пациент на осмотре»", b: "Ролевая игра «Полицейский и нарушитель при обыске»" },
+      { id: 138, cat: 4, a: "Провести целый день в отеле, не выходя из номера и заказывая еду в постель голой/голым", b: "Устроить ночной автопробег с остановками для горячих ласк в машине" },
+      { id: 139, cat: 4, a: "Секс на крыше высотки ночью под звёздами", b: "Секс на лестничной площадке между этажами" },
+      { id: 140, cat: 4, a: "Обменяться откровенными фото в течение рабочего дня, чтобы к вечеру сходить с ума", b: "Не писать ни слова весь день, но наброситься друг на друга с порога" },
+      { id: 141, cat: 4, a: "Сыграть в «Правда или желание» на раздевание с призами за каждый раунд", b: "Сыграть в покер или карты на интимные желания" },
+      { id: 142, cat: 4, a: "Секс в сауне или бане наедине", b: "Секс в открытом бассейне с подогревом ночью" },
+      { id: 143, cat: 4, a: "Ролевая игра «Преподаватель и студентка / студент после пары»", b: "Ролевая игра «Фотограф и модель на закрытой съёмке»" },
+      { id: 144, cat: 4, a: "Попробовать сходить на закрытую тематическую вечеринку (только смотреть вдвоём)", b: "Устроить закрытую вечеринку только для вас двоих с костюмами и реквизитом" },
+      { id: 145, cat: 4, a: "Секс на капоте машины в глухом лесу ночью", b: "Секс в спальнике в палатке под шум дождя" },
+      { id: 146, cat: 4, a: "Записать аудио стонов и страсти на диктофон, чтобы переслушивать в разлуке", b: "Сделать серию чёрно-белых эротических портретов друг друга" },
+      { id: 147, cat: 4, a: "Секс в гостях (в ванной или пустой спальне, пока за стеной идёт вечеринка)", b: "Секс дома, когда за окном шумный день, а шторы слегка приоткрыты" },
+      { id: 148, cat: 4, a: "Сценарий «Похищение»: завязать партнёру глаза, посадить в машину и увезти в отель", b: "Сценарий «Сюрприз»: партнёр приходит домой, а там уже всё готово для ночи страсти" },
+      { id: 149, cat: 4, a: "Использовать специальный костюм или униформу для ролевой игры", b: "Использовать только шёлковые ленты, повязку и масло" },
+      { id: 150, cat: 4, a: "Секс в лифте, нажав кнопку «Стоп» на пару минут", b: "Секс в кабинке колеса обозрения на самой верхней точке" },
+      { id: 151, cat: 4, a: "Попробовать секс в новом городе во время спонтанной поездки на выходные", b: "Превратить собственную квартиру в пятизвёздочный отель для двоих" },
+      { id: 152, cat: 4, a: "Ролевая игра «Массажист без границ и клиент»", b: "Ролевая игра «Хозяин дома и непослушная горничная / дворецкий»" },
+      { id: 153, cat: 4, a: "Секс на полу у камина на мягких шкурах или пледах", b: "Секс на огромной кровати с балдахином в загородном доме" },
+      { id: 154, cat: 4, a: "Ласкать партнёра под столом во время семейного или дружеского ужина (крайний риск)", b: "Утащить партнёра в пустую комнату на пять минут посреди праздника" },
+      { id: 155, cat: 4, a: "Сыграть в «День наоборот»: меняемся ролями в доминировании и инициативе", b: "Усилить свои привычные роли в десять раз" },
+      { id: 156, cat: 4, a: "Секс в лодке или на яхте в открытом море / на озере", b: "Секс в уединённом домике на дереве" },
+      { id: 157, cat: 4, a: "Подарить друг другу по одной новой секс-игрушке и испытать их в тот же вечер", b: "Составить список из 10 запретных фантазий и вычеркнуть 3 за эти выходные" },
+      { id: 158, cat: 4, a: "Секс в гардеробной среди одежды", b: "Секс на обеденном столе, смахнув всё лишнее" },
+      { id: 159, cat: 4, a: "Устроить марафон: каждые два часа новая локация в квартире", b: "Не вылезать из постели 24 часа подряд" },
+      { id: 160, cat: 4, a: "Секс под громкую грозу с молниями за окном", b: "Секс на рассвете в первых лучах солнца" },
+      { id: 161, cat: 4, a: "Ролевая игра «Супергерой и коварный злодей»", b: "Ролевая игра «Вампир и его добровольная жертва» с укусами в шею" },
+      { id: 162, cat: 4, a: "Попробовать бондаж (красивое связывание верёвками шибари)", b: "Ограничиться мягкими наручниками или галстуком" },
+      { id: 163, cat: 4, a: "Секс в пустом вагоне электрички ночью", b: "Секс на смотровой площадке в машине с видом на ночной город" },
+      { id: 164, cat: 4, a: "Снять приватный танец (стриптиз) друг для друга под выбранный трек", b: "Танцевать голыми вдвоём перед зеркалом" },
+      { id: 165, cat: 4, a: "Секс после совместной тренировки в спортзале, когда оба на адреналине", b: "Секс после расслабляющего спа-дня" },
+      { id: 166, cat: 4, a: "Использовать зеркало на потолке или поставить большое зеркало прямо у кровати", b: "Снимать всё на камеру в режиме прямого эфира на телевизор в спальне" },
+      { id: 167, cat: 4, a: "Выполнить самую безумную сексуальную фантазию партнёра на его/её день рождения", b: "Не ждать повода и устроить ночь исполнения фантазий в ближайшую пятницу" },
+      { id: 168, cat: 4, a: "Секс в солярии или закрытой кабинке спа-салона", b: "Секс в гамаке или подвесном кресле" },
+      { id: 169, cat: 4, a: "Оставить друг другу голосовые инструкции: что делать с собой, пока партнёр едет домой", b: "Встретить партнёра уже полностью готовым/готовой и возбуждённым/возбуждённой" },
+      { id: 170, cat: 4, a: "Прямо сейчас отложить ноутбук/телефон и воплотить последнюю прочитанную карточку", b: "Сыграть на финальное желание: кто проиграет — исполняет любой приказ до утра" }
+    ];
+
+    /**
+     * 25 ОТКРОВЕННЫХ ШТРАФНЫХ ЗАДАНИЙ 18+
+     */
+    const PENALTY_TASKS = [
+      "Сними с себя два любых предмета одежды (или нижнее бельё, если остался минимум) по выбору партнёра.",
+      "Встань перед партнёром на колени и целуй внутреннюю сторону его/её бёдер в течение 30 секунд, не касаясь самой интимной зоны.",
+      "Сделай партнёру чувственный эротический массаж ягодиц и бёдер в течение 1 минуты.",
+      "Сними верхнюю часть одежды и позволь партнёру ласкать твою грудь и соски губами и языком 45 секунд.",
+      "Прошепчи на ухо партнёру (или скажи в микрофон) максимально пошлую и откровенную фразу о том, как именно ты хочешь его/её сегодня ночью.",
+      "Закрой глаза на 1 минуту, убери руки за спину и позволь партнёру целовать и ласкать тебя где угодно (или опиши в деталях, что сделаешь с ним/ней).",
+      "Станцуй для партнёра откровенный приватный танец (стриптиз) в течение 45 секунд, сняв минимум одну вещь.",
+      "Поцелуй партнёра в губы, затем спустись поцелуями по шее, груди, животу до самого паха и задержись там на 15 секунд.",
+      "Сядь к партнёру на колени лицом к лицу и двигайся бёдрами в такт его/её дыханию 30 секунд.",
+      "Позволь партнёру поставить на тебе засос или оставить след от зубов в месте, которое он/она выберет.",
+      "Ляг на кровать/диван, раздвинь ноги и позволь партнёру 40 секунд ласкать тебя руками поверх белья (или без него).",
+      "Опиши вслух без единого эвфемизма (прямыми словами 18+) свой лучший оргазм с партнёром.",
+      "Позволь партнёру задать тебе самый неприличный вопрос о твоих фантазиях — отвечать нужно предельно честно.",
+      "Возьми руку партнёра и проведи её по своему телу именно так и там, где тебе сейчас больше всего хочется ласк.",
+      "Сделай партнёру 30 секунд интенсивных оральных ласк (или имитацию через тонкое бельё, если вы ещё не готовы снять всё).",
+      "Получи три ощутимых шлепка ладонью по обнажённым ягодицам от партнёра.",
+      "Смотри партнёру прямо в глаза (или в камеру) 30 секунд, медленно лаская себя рукой на его/её глазах.",
+      "Выполни любой прямой приказ партнёра длительностью до 1 минуты без единого возражения.",
+      "Поцелуй и оближи ухо, шею и ключицу партнёра так, чтобы у него/неё сбилось дыхание.",
+      "Сними с партнёра один предмет одежды без помощи рук — только губами и зубами.",
+      "Встань в позу «на четвереньках» перед партнёром на 20 секунд и призывно посмотри через плечо.",
+      "Проведи языком от пупка партнёра до самой кромки белья и обратно три раза подряд.",
+      "Сделай прямо сейчас максимально откровенное селфи в соблазнительной позе и отправь партнёру.",
+      "Удерживай партнёра за запястья прижатым к дивану/кровати и целуй его/её так страстно, как только можешь, 30 секунд.",
+      "С этого момента и до конца следующих трёх карточек ты играешь полностью без нижнего белья."
+    ];
+
+    const CATEGORY_META = {
+      1: { label: "✨ 1. Разогрев и флирт", color: "text-rose-200 border-rose-400/30 bg-rose-500/10" },
+      2: { label: "💋 2. Страсть и тело", color: "text-amber-200 border-amber-400/30 bg-amber-500/10" },
+      3: { label: "🔞 3. Без тормозов (18+)", color: "text-rose-300 border-rose-500/40 bg-rose-600/20" },
+      4: { label: "🌙 4. Экстрим и фантазии", color: "text-purple-200 border-purple-400/30 bg-purple-500/15" }
+    };
+
+    // Глобальное состояние приложения
+    const state = {
+      firebaseReady: false,
+      db: null,
+      auth: null,
+      appId: 'default-app-id',
+      userId: null,
+      unsubscribeRoom: null,
+
+      // Режим работы: 'online' | 'local'
+      connectionMode: 'online',
+      roomCode: null,
+      myRole: 'host', // 'host' | 'guest'
+      myName: 'Игрок 1',
+
+      // Синхронизированные данные комнаты
+      roomData: null,
+
+      // Локальные данные для офлайн-режима за одним экраном
+      localPlayers: ['Он', 'Она'],
+      localTurn: 0,
+      localDeck: [],
+      localIndex: 0,
+      localChoices: { host: null, guest: null },
+      localMatches: [],
+      localPenaltyCount: 0,
+
+      // Настройки по умолчанию
+      settings: {
+        playStyle: 'sync', // 'sync' | 'turn'
+        mode: 'mix',       // 'mix' | '1' | '2' | '3' | '4'
+        hardcoreOnly: false,
+        deckLimit: 30,     // 15 | 30 | 50 | 0 (все)
+        timerDuration: 0   // 0 | 15 | 25
+      },
+
+      customCards: [],
+      timerRemaining: 0,
+      timerInterval: null,
+      lastReactionId: null,
+      soundEnabled: true
+    };
+
+    // --- ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO API) ---
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'select') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'match') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } else if (type === 'next') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'penalty') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(180, now + 0.22);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'reaction') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+      } catch (e) {
+        // Игнорируем ограничения автовоспроизведения звука
+      }
+    }
+
+    // --- УТИЛИТЫ ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Скопировано в буфер обмена! 📋');
+      } catch (e) {
+        showToast('Не удалось скопировать автоматически');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // Генератор 5-значного буквенно-цифрового кода комнаты (без похожих символов 0/O, 1/I)
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    // Детерминированное перемешивание колоды по seed комнаты
+    function seededShuffle(array, seedStr) {
+      const copy = [...array];
+      let seed = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        seed = ((seed << 5) - seed) + seedStr.charCodeAt(i);
+        seed |= 0;
+      }
+      const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return Math.abs(seed) / 4294967296;
+      };
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(nextRand() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Сборка списка ID карт для раунда с учётом фильтров и пользовательских карт
+    function buildSessionDeckIds(settings, customCardsList, seedStr) {
+      const all = [...BASE_CARDS, ...(customCardsList || [])];
+      let filtered = [];
+
+      if (settings.mode === 'mix') {
+        filtered = settings.hardcoreOnly
+          ? all.filter(c => c.cat === 3 || c.cat === 4)
+          : all;
+      } else {
+        filtered = all.filter(c => String(c.cat) === String(settings.mode));
+      }
+
+      const shuffled = seededShuffle(filtered, seedStr);
+      const limit = Number(settings.deckLimit) || 0;
+      const sliced = limit > 0 ? shuffled.slice(0, limit) : shuffled;
+      return sliced.map(c => c.id);
+    }
+
+    function getCardById(id, customCardsList) {
+      return BASE_CARDS.find(c => c.id === id) || (customCardsList || []).find(c => c.id === id) || BASE_CARDS[0];
+    }
+
+    // --- ИНИЦИАЛИЗАЦИЯ FIREBASE ---
+    async function initFirebase() {
+      const dot = document.getElementById('connDot');
+      const text = document.getElementById('connText');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('Firebase config missing');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        state.appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        const app = initializeApp(firebaseConfig);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        // Обязательная авторизация перед любыми запросами в Firestore (RULE 3)
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(state.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(state.auth);
+        }
+
+        state.userId = state.auth.currentUser?.uid || crypto.randomUUID();
+        state.firebaseReady = true;
+
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Онлайн готов 🟢';
+      } catch (err) {
+        state.firebaseReady = false;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Локальный режим';
+      }
+    }
+
+    // Ссылка на документ комнаты по строгому публичному пути (RULE 1)
+    function getRoomDocRef(code) {
+      return doc(state.db, 'artifacts', state.appId, 'public', 'data', 'wyr_rooms', code);
+    }
+
+    // --- СОЗДАНИЕ И ПОДКЛЮЧЕНИЕ К КОМНАТЕ ---
+    async function createOnlineRoom() {
+      const nameInput = document.getElementById('myNicknameInput').value.trim();
+      state.myName = nameInput || 'Он';
+      localStorage.setItem('wyr_player_name', state.myName);
+
+      if (!state.firebaseReady) {
+        showToast('Онлайн-сервер недоступен в офлайне — запускаем локальный режим за одним экраном');
+        startLocalGame();
+        return;
+      }
+
+      const code = generateRoomCode();
+      state.roomCode = code;
+      state.myRole = 'host';
+      state.connectionMode = 'online';
+
+      const initialDeckIds = buildSessionDeckIds(state.settings, state.customCards, code + '_' + Date.now());
+
+      const initialRoom = {
+        code,
+        status: 'lobby', // 'lobby' | 'playing' | 'finished'
+        host: {
+          uid: state.userId,
+          name: state.myName
+        },
+        guest: null,
+        settings: { ...state.settings },
+        customCards: [],
+        deckIds: initialDeckIds,
+        currentIndex: 0,
+        activeTurn: 'host', // для режима 'turn'
+        choices: { host: null, guest: null },
+        revealed: false,
+        matches: [], // массив { cardId, choice }
+        penaltyCount: 0,
+        activePenalty: null, // { targetRole, targetName, taskText }
+        lastReaction: null, // { id, emoji, fromRole, fromName }
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        const ref = getRoomDocRef(code);
+        await setDoc(ref, initialRoom);
+        subscribeToRoom(code);
+        showScreen('lobby');
+        showToast(`Комната ${code} создана!`);
+      } catch (e) {
+        showToast('Ошибка создания комнаты. Проверьте интернет.');
+      }
+    }
+
+    async function joinOnlineRoom(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      if (code.length !== 5) {
+        showToast('Введите корректный 5-значный код комнаты');
+        return;
+      }
+
+      const nameInput = document.getElementById('myNicknameInput').value.trim();
+      state.myName = nameInput || 'Она';
+      localStorage.setItem('wyr_player_name', state.myName);
+
+      if (!state.firebaseReady) {
+        showToast('Онлайн-сервер недоступен — используйте локальный режим');
+        return;
+      }
+
+      try {
+        const ref = getRoomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast(`Комната ${code} не найдена. Проверьте код!`);
+          return;
+        }
+
+        const data = snap.data();
+        state.roomCode = code;
+        state.connectionMode = 'online';
+
+        // Определяем роль (если переподключается тот же хост — оставляем хостом)
+        if (data.host && data.host.uid === state.userId) {
+          state.myRole = 'host';
+          await updateDoc(ref, {
+            'host.name': state.myName,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          state.myRole = 'guest';
+          await updateDoc(ref, {
+            guest: {
+              uid: state.userId,
+              name: state.myName
+            },
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        subscribeToRoom(code);
+        showToast(`Вы подключились к комнате ${code}!`);
+      } catch (e) {
+        showToast('Не удалось подключиться к комнате');
+      }
+    }
+
+    // Подписка на обновления комнаты в реальном времени
+    function subscribeToRoom(code) {
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+      }
+      const ref = getRoomDocRef(code);
+      state.unsubscribeRoom = onSnapshot(
+        ref,
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          state.roomData = data;
+          syncUIWithRoomData(data);
+        },
+        (error) => {
+          showToast('Потеряна связь с комнатой, пробуем переподключиться...');
+        }
+      );
+    }
+
+    // --- СИНХРОНИЗАЦИЯ ИНТЕРФЕЙСА С ДАННЫМИ FIREBASE ---
+    function syncUIWithRoomData(data) {
+      document.getElementById('connText').textContent = `Комната: ${data.code} 🟢`;
+      document.getElementById('leaveRoomBtn').classList.remove('hidden');
+
+      // Проверка новых эмодзи-реакций от партнёра
+      if (data.lastReaction && data.lastReaction.id !== state.lastReactionId) {
+        state.lastReactionId = data.lastReaction.id;
+        spawnFloatingEmoji(data.lastReaction.emoji, data.lastReaction.fromName);
+        playTone('reaction');
+      }
+
+      // Проверка синхронизированного штрафного задания
+      const penaltyModal = document.getElementById('penaltyModal');
+      if (data.activePenalty) {
+        document.getElementById('penaltyTargetName').textContent = data.activePenalty.targetName;
+        document.getElementById('penaltyTaskText').textContent = data.activePenalty.taskText;
+        penaltyModal.classList.remove('hidden');
+        penaltyModal.classList.add('flex');
+      } else {
+        penaltyModal.classList.add('hidden');
+        penaltyModal.classList.remove('flex');
+      }
+
+      if (data.status === 'lobby') {
+        showScreen('lobby');
+        renderLobbyState(data);
+      } else if (data.status === 'playing') {
+        showScreen('game');
+        renderOnlineGameState(data);
+      } else if (data.status === 'finished') {
+        showScreen('game');
+        renderFinishedState(data);
+      }
+    }
+
+    function showScreen(screenName) {
+      document.getElementById('portalScreen').classList.toggle('hidden', screenName !== 'portal');
+      document.getElementById('lobbyScreen').classList.toggle('hidden', screenName !== 'lobby');
+      document.getElementById('gameScreen').classList.toggle('hidden', screenName !== 'game');
+    }
+
+    // Отрисовка лобби
+    function renderLobbyState(data) {
+      const isHost = state.myRole === 'host';
+      document.getElementById('lobbyRoomCode').textContent = data.code;
+      document.getElementById('roleBadge').textContent = isHost ? 'Вы — Хост (Ведущий)' : 'Вы — Гость';
+
+      // Хост
+      const hostName = data.host?.name || 'Хост';
+      document.getElementById('lobbyHostName').textContent = hostName;
+      document.getElementById('lobbyHostAvatar').textContent = hostName.charAt(0).toUpperCase();
+
+      // Гость
+      const guestCard = document.getElementById('lobbyGuestCard');
+      const guestNameEl = document.getElementById('lobbyGuestName');
+      const guestAvatar = document.getElementById('lobbyGuestAvatar');
+      const guestStatus = document.getElementById('lobbyGuestStatus');
+
+      if (data.guest && data.guest.name) {
+        guestCard.className = 'p-4 rounded-2xl bg-black/35 border border-amber-500/35 flex items-center justify-between';
+        guestNameEl.textContent = data.guest.name;
+        guestNameEl.className = 'text-base font-bold text-white';
+        guestAvatar.textContent = data.guest.name.charAt(0).toUpperCase();
+        guestAvatar.className = 'w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center font-bold text-amber-300 text-base';
+        guestStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> В комнате 🟢';
+        guestStatus.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25';
+      } else {
+        guestCard.className = 'p-4 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between';
+        guestNameEl.textContent = 'Ожидание партнёра...';
+        guestNameEl.className = 'text-base font-bold text-white/60';
+        guestAvatar.textContent = '?';
+        guestAvatar.className = 'w-11 h-11 rounded-full bg-white/5 border border-white/15 flex items-center justify-center font-bold text-white/40 text-base';
+        guestStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Ждём входа';
+        guestStatus.className = 'inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/25';
+      }
+
+      // Визуальная синхронизация выбранных настроек в лобби
+      const s = data.settings || state.settings;
+      state.settings = { ...s };
+      applyLobbySettingsHighlight(s);
+
+      // Блокировка изменения настроек для гостя
+      document.getElementById('hostStartWrap').classList.toggle('hidden', !isHost);
+      document.getElementById('guestWaitWrap').classList.toggle('hidden', isHost);
+      document.getElementById('guestSettingsHint').classList.toggle('hidden', isHost);
+      document.getElementById('hardcoreOnlyToggle').disabled = !isHost;
+    }
+
+    function applyLobbySettingsHighlight(s) {
+      document.querySelectorAll('.playstyle-btn').forEach(b => {
+        const active = b.dataset.playstyle === s.playStyle;
+        b.className = active
+          ? 'playstyle-btn p-3 rounded-2xl border border-rose-500 bg-rose-500/15 text-left transition'
+          : 'playstyle-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition';
+      });
+
+      document.querySelectorAll('.limit-btn').forEach(b => {
+        const active = Number(b.dataset.limit) === Number(s.deckLimit);
+        b.className = active
+          ? 'limit-btn p-2.5 rounded-xl border border-rose-500 bg-rose-500/15 text-center text-xs font-bold text-white transition'
+          : 'limit-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition';
+      });
+
+      document.querySelectorAll('.timer-btn').forEach(b => {
+        const active = Number(b.dataset.timer) === Number(s.timerDuration);
+        b.className = active
+          ? 'timer-btn p-2.5 rounded-xl border border-rose-500 bg-rose-500/15 text-center text-xs font-bold text-white transition'
+          : 'timer-btn p-2.5 rounded-xl border border-white/10 bg-black/25 text-center text-xs font-bold text-white transition';
+      });
+
+      document.getElementById('hardcoreOnlyToggle').checked = Boolean(s.hardcoreOnly);
+
+      document.querySelectorAll('.setup-mode-btn').forEach(b => {
+        const active = String(b.dataset.mode) === String(s.mode);
+        const spanClass = b.dataset.mode === '4' ? ' sm:col-span-2 lg:col-span-2' : '';
+        b.className = active
+          ? `setup-mode-btn p-3 rounded-2xl border border-rose-500 bg-gradient-to-br from-rose-500/20 to-amber-500/10 text-left transition${spanClass}`
+          : `setup-mode-btn p-3 rounded-2xl border border-white/10 bg-black/25 hover:border-white/25 text-left transition${spanClass}`;
+      });
+    }
+
+    // Обновление настроек комнаты Хостом в Firebase
+    async function updateRoomSettings(patch) {
+      if (state.connectionMode !== 'online' || state.myRole !== 'host' || !state.roomCode) return;
+      const updatedSettings = { ...state.settings, ...patch };
+      state.settings = updatedSettings;
+      applyLobbySettingsHighlight(updatedSettings);
+      try {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          settings: updatedSettings,
+          updatedAt: serverTimestamp()
+        });
+      } catch (e) {
+        // Игнорируем временную задержку сети
+      }
+    }
+
+    // Старт игры Хостом
+    async function startOnlineGame() {
+      if (state.myRole !== 'host' || !state.roomCode) return;
+      const deckIds = buildSessionDeckIds(
+        state.settings,
+        state.roomData?.customCards || [],
+        state.roomCode + '_' + Date.now()
+      );
+      if (deckIds.length === 0) {
+        showToast('В выбранной категории нет карточек');
+        return;
+      }
+      try {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          status: 'playing',
+          deckIds,
+          currentIndex: 0,
+          activeTurn: 'host',
+          choices: { host: null, guest: null },
+          revealed: false,
+          matches: [],
+          penaltyCount: 0,
+          activePenalty: null,
+          updatedAt: serverTimestamp()
+        });
+        playTone('next');
+      } catch (e) {
+        showToast('Не удалось запустить игру');
+      }
+    }
+
+    // Отрисовка активного онлайн-раунда
+    let lastRenderedCardIndex = -1;
+    function renderOnlineGameState(data) {
+      document.getElementById('deckFinishedModal').classList.add('hidden');
+      document.getElementById('deckFinishedModal').classList.remove('flex');
+
+      const total = data.deckIds.length;
+      const idx = data.currentIndex;
+
+      if (idx >= total) {
+        if (state.myRole === 'host') {
+          updateDoc(getRoomDocRef(state.roomCode), { status: 'finished' });
+        }
+        renderFinishedState(data);
+        return;
+      }
+
+      const card = getCardById(data.deckIds[idx], data.customCards);
+      const isNewCard = lastRenderedCardIndex !== idx;
+      if (isNewCard) {
+        lastRenderedCardIndex = idx;
+        const container = document.getElementById('cardContainer');
+        container.classList.remove('animate-card-enter');
+        void container.offsetWidth;
+        container.classList.add('animate-card-enter');
+        startTurnTimer(data.settings?.timerDuration || 0);
+      }
+
+      // Счётчики
+      document.getElementById('answeredCount').textContent = idx + 1;
+      document.getElementById('totalDeckCount').textContent = total;
+      document.getElementById('matchesCount').textContent = (data.matches || []).length;
+      document.getElementById('penaltyCount').textContent = data.penaltyCount || 0;
+      document.getElementById('cardNumberBadge').textContent = `Комната: ${data.code}`;
+
+      // Категория и текст вариантов
+      const meta = CATEGORY_META[card.cat] || CATEGORY_META[1];
+      const catBadge = document.getElementById('cardCategoryBadge');
+      catBadge.textContent = meta.label;
+      catBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${meta.color}`;
+      document.getElementById('optionAText').textContent = card.a;
+      document.getElementById('optionBText').textContent = card.b;
+
+      const hostName = data.host?.name || 'Игрок 1';
+      const guestName = data.guest?.name || 'Партнёр';
+      const partnerRole = state.myRole === 'host' ? 'guest' : 'host';
+      const partnerName = state.myRole === 'host' ? guestName : hostName;
+
+      const myChoice = data.choices?.[state.myRole] || null;
+      const partnerChoice = data.choices?.[partnerRole] || null;
+
+      const btnA = document.getElementById('optionABtn');
+      const btnB = document.getElementById('optionBBtn');
+      const tagA = document.getElementById('optionATag');
+      const tagB = document.getElementById('optionBTag');
+      const banner = document.getElementById('syncResultBanner');
+      const statusPill = document.getElementById('partnerStatusPill');
+      const modeTitle = document.getElementById('currentPlayerName');
+      const turnSub = document.getElementById('turnSubLabel');
+
+      btnA.classList.remove('selected-a');
+      btnB.classList.remove('selected-b');
+      tagA.classList.add('opacity-0');
+      tagB.classList.add('opacity-0');
+      banner.classList.add('hidden');
+
+      const playStyle = data.settings?.playStyle || 'sync';
+
+      if (playStyle === 'sync') {
+        // --- РЕЖИМ 1: ТАЙНЫЙ ВЫБОР (ОБА НА ОДНУ КАРТУ) ---
+        turnSub.textContent = 'Режим: Тайный выбор';
+        modeTitle.textContent = `${hostName} & ${guestName}`;
+
+        if (!data.revealed) {
+          // Карты ещё не вскрыты: показываем свой выбор и скрытый статус партнёра
+          if (myChoice === 'A') {
+            btnA.classList.add('selected-a');
+            tagA.textContent = `Твой выбор (${state.myName}) ✓`;
+            tagA.classList.remove('opacity-0');
+          } else if (myChoice === 'B') {
+            btnB.classList.add('selected-b');
+            tagB.textContent = `Твой выбор (${state.myName}) ✓`;
+            tagB.classList.remove('opacity-0');
+          }
+
+          if (partnerChoice) {
+            statusPill.textContent = `${partnerName} сделал(а) выбор ✅`;
+            statusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          } else {
+            statusPill.textContent = `${partnerName} думает...`;
+            statusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse';
+          }
+        } else {
+          // Оба ответили — карты вскрыты на обоих ноутбуках!
+          stopTurnTimer();
+          statusPill.textContent = 'Выбор раскрыт 🔓';
+          statusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/30';
+
+          const hChoice = data.choices.host;
+          const gChoice = data.choices.guest;
+
+          if (hChoice === 'A' && gChoice === 'A') {
+            btnA.classList.add('selected-a');
+            tagA.textContent = `Оба выбрали А! (${hostName} и ${guestName}) 🔥`;
+            tagA.classList.remove('opacity-0');
+          } else if (hChoice === 'B' && gChoice === 'B') {
+            btnB.classList.add('selected-b');
+            tagB.textContent = `Оба выбрали Б! (${hostName} и ${guestName}) 🔥`;
+            tagB.classList.remove('opacity-0');
+          } else {
+            if (hChoice === 'A') {
+              btnA.classList.add('selected-a');
+              tagA.textContent = `${hostName} ✓`;
+              tagA.classList.remove('opacity-0');
+              btnB.classList.add('selected-b');
+              tagB.textContent = `${guestName} ✓`;
+              tagB.classList.remove('opacity-0');
+            } else {
+              btnB.classList.add('selected-b');
+              tagB.textContent = `${hostName} ✓`;
+              tagB.classList.remove('opacity-0');
+              btnA.classList.add('selected-a');
+              tagA.textContent = `${guestName} ✓`;
+              tagA.classList.remove('opacity-0');
+            }
+          }
+
+          banner.classList.remove('hidden');
+          if (hChoice === gChoice) {
+            banner.className = 'mt-6 p-4 rounded-2xl border border-amber-400/40 bg-amber-500/15 text-amber-200 text-center animate-card-enter';
+            document.getElementById('syncResultTitle').textContent = '🔥 Идеальное совпадение желаний!';
+            document.getElementById('syncResultDesc').textContent = `Вы оба тайно выбрали вариант «${hChoice}». Нажимайте «Дальше» для следующей карты!`;
+          } else {
+            banner.className = 'mt-6 p-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 text-rose-200 text-center animate-card-enter';
+            document.getElementById('syncResultTitle').textContent = '⚡ Разные желания!';
+            document.getElementById('syncResultDesc').textContent = `${hostName} выбрал(а) «${hChoice}», а ${guestName} — «${gChoice}». Обсудите выбор и жмите «Дальше»!`;
+          }
+        }
+      } else {
+        // --- РЕЖИМ 2: ПО ОЧЕРЕДИ (ДУЭЛЬ) ---
+        const activeRole = data.activeTurn || 'host';
+        const activeName = activeRole === 'host' ? hostName : guestName;
+        const isMyTurn = activeRole === state.myRole;
+        const activeChoice = data.choices?.[activeRole] || null;
+
+        turnSub.textContent = 'Режим: Дуэль по очереди';
+        modeTitle.textContent = `Отвечает: ${activeName}`;
+
+        if (isMyTurn) {
+          statusPill.textContent = 'Твой ход! Выбирай А или Б';
+          statusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40';
+        } else {
+          statusPill.textContent = `Ждём ответ от ${activeName}...`;
+          statusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+
+        if (activeChoice) {
+          stopTurnTimer();
+          if (activeChoice === 'A') {
+            btnA.classList.add('selected-a');
+            tagA.textContent = `Выбор (${activeName}) ✓`;
+            tagA.classList.remove('opacity-0');
+          } else {
+            btnB.classList.add('selected-b');
+            tagB.textContent = `Выбор (${activeName}) ✓`;
+            tagB.classList.remove('opacity-0');
+          }
+          statusPill.textContent = `${activeName} ответил(а) ✅`;
+          statusPill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        }
+      }
+    }
+
+    // Обработка клика по варианту А или Б (онлайн или локально)
+    async function handleOptionSelect(choice) {
+      if (state.connectionMode === 'local') {
+        handleLocalOptionSelect(choice);
+        return;
+      }
+
+      const data = state.roomData;
+      if (!data || data.status !== 'playing') return;
+
+      const playStyle = data.settings?.playStyle || 'sync';
+      const ref = getRoomDocRef(state.roomCode);
+
+      if (playStyle === 'sync') {
+        if (data.revealed) return;
+        const partnerRole = state.myRole === 'host' ? 'guest' : 'host';
+        const partnerChoice = data.choices?.[partnerRole] || null;
+
+        const updates = {
+          [`choices.${state.myRole}`]: choice,
+          updatedAt: serverTimestamp()
+        };
+
+        // Если партнёр уже выбрал, сразу раскрываем обе карточки!
+        if (partnerChoice) {
+          updates.revealed = true;
+          if (partnerChoice === choice) {
+            const currentCardId = data.deckIds[data.currentIndex];
+            const prevMatches = data.matches || [];
+            if (!prevMatches.some(m => m.cardId === currentCardId)) {
+              updates.matches = [...prevMatches, { cardId: currentCardId, choice }];
+            }
+            playTone('match');
+          } else {
+            playTone('select');
+          }
+        } else {
+          playTone('select');
+        }
+
+        await updateDoc(ref, updates);
+      } else {
+        // Режим по очереди
+        const activeRole = data.activeTurn || 'host';
+        if (activeRole !== state.myRole) {
+          showToast('Сейчас очередь партнёра выбирать!');
+          return;
+        }
+        playTone('select');
+        await updateDoc(ref, {
+          [`choices.${state.myRole}`]: choice,
+          revealed: true,
+          updatedAt: serverTimestamp()
+        });
+      }
+    }
+
+    // Переход к следующей карте
+    async function nextCard() {
+      if (state.connectionMode === 'local') {
+        nextLocalCard();
+        return;
+      }
+
+      const data = state.roomData;
+      if (!data || data.status !== 'playing') return;
+
+      const nextIdx = data.currentIndex + 1;
+      const nextTurn = (data.activeTurn || 'host') === 'host' ? 'guest' : 'host';
+      playTone('next');
+
+      if (nextIdx >= data.deckIds.length) {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          currentIndex: nextIdx,
+          status: 'finished',
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        await updateDoc(getRoomDocRef(state.roomCode), {
+          currentIndex: nextIdx,
+          activeTurn: nextTurn,
+          choices: { host: null, guest: null },
+          revealed: false,
+          activePenalty: null,
+          updatedAt: serverTimestamp()
+        });
+      }
+    }
+
+    // Штрафное задание 18+
+    async function triggerPenalty() {
+      if (state.connectionMode === 'local') {
+        triggerLocalPenalty();
+        return;
+      }
+
+      const data = state.roomData;
+      if (!data) return;
+      stopTurnTimer();
+      playTone('penalty');
+
+      const randomTask = PENALTY_TASKS[Math.floor(Math.random() * PENALTY_TASKS.length)];
+      await updateDoc(getRoomDocRef(state.roomCode), {
+        activePenalty: {
+          targetRole: state.myRole,
+          targetName: state.myName,
+          taskText: randomTask
+        },
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    // Отправка быстрой эмодзи-реакции партнёру
+    async function sendReaction(emoji) {
+      spawnFloatingEmoji(emoji, state.myName);
+      playTone('reaction');
+
+      if (state.connectionMode === 'online' && state.roomCode) {
+        const reactionObj = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          emoji,
+          fromRole: state.myRole,
+          fromName: state.myName
+        };
+        state.lastReactionId = reactionObj.id;
+        try {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            lastReaction: reactionObj
+          });
+        } catch (e) {
+          // Игнорируем ошибку отправки реакции
+        }
+      }
+    }
+
+    function spawnFloatingEmoji(emoji, senderName) {
+      const layer = document.getElementById('reactionsLayer');
+      const el = document.createElement('div');
+      const leftPct = 20 + Math.random() * 60;
+      el.className = 'floating-reaction fixed bottom-24 flex flex-col items-center';
+      el.style.left = `${leftPct}%`;
+      el.innerHTML = `
+        <span class="text-5xl drop-shadow-lg">${emoji}</span>
+        <span class="mt-1 px-2 py-0.5 rounded-full bg-black/70 text-[11px] font-bold text-rose-200 border border-white/15">${senderName}</span>
+      `;
+      layer.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 2250);
+    }
+
+    // Экран итоговой статистики раунда
+    function renderFinishedState(data) {
+      stopTurnTimer();
+      const total = data.deckIds.length;
+      const matches = data.matches || [];
+      const customList = data.customCards || [];
+      const compatPct = total > 0 ? Math.round((matches.length / total) * 100) : 0;
+
+      document.getElementById('finalAnsweredStat').textContent = total;
+      document.getElementById('finalMatchesStat').textContent =
+        (data.settings?.playStyle || 'sync') === 'sync' ? `${matches.length} (${compatPct}%)` : 'Дуэль';
+      document.getElementById('finalPenaltiesStat').textContent = data.penaltyCount || 0;
+
+      const listContainer = document.getElementById('matchedListContainer');
+      const listEl = document.getElementById('matchedItemsList');
+      listEl.innerHTML = '';
+
+      if (matches.length > 0) {
+        listContainer.classList.remove('hidden');
+        matches.forEach(m => {
+          const card = getCardById(m.cardId, customList);
+          const chosenText = m.choice === 'A' ? card.a : card.b;
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl bg-white/5 border border-white/10';
+          row.textContent = `✓ ${chosenText}`;
+          listEl.appendChild(row);
+        });
+      } else {
+        listContainer.classList.add('hidden');
+      }
+
+      document.getElementById('deckFinishedModal').classList.remove('hidden');
+      document.getElementById('deckFinishedModal').classList.add('flex');
+    }
+
+    // --- ТАЙМЕР ХОДА ---
+    function stopTurnTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function startTurnTimer(seconds) {
+      stopTurnTimer();
+      const displayBox = document.getElementById('timerDisplayBox');
+      const progressWrap = document.getElementById('timerProgressWrap');
+      const progressBar = document.getElementById('timerProgressBar');
+      const secondsText = document.getElementById('timerSecondsText');
+
+      if (!seconds || seconds <= 0) {
+        displayBox.classList.add('hidden');
+        displayBox.classList.remove('flex');
+        progressWrap.classList.add('hidden');
+        return;
+      }
+
+      state.timerRemaining = seconds;
+      displayBox.classList.remove('hidden');
+      displayBox.classList.add('flex');
+      progressWrap.classList.remove('hidden');
+      secondsText.textContent = state.timerRemaining;
+      secondsText.className = 'font-mono font-bold text-base text-white';
+      progressBar.style.width = '100%';
+
+      state.timerInterval = setInterval(() => {
+        state.timerRemaining--;
+        if (state.timerRemaining < 0) state.timerRemaining = 0;
+
+        secondsText.textContent = state.timerRemaining;
+        const pct = Math.max(0, (state.timerRemaining / seconds) * 100);
+        progressBar.style.width = `${pct}%`;
+
+        if (state.timerRemaining <= 3 && state.timerRemaining > 0) {
+          secondsText.className = 'font-mono font-bold text-base text-rose-400 animate-pulse';
+          playTone('next');
+        }
+
+        if (state.timerRemaining === 0) {
+          stopTurnTimer();
+          showToast('⏱ Время вышло! Пора тянуть штрафное задание!');
+          triggerPenalty();
+        }
+      }, 1000);
+    }
+
+    // --- ЛОКАЛЬНЫЙ РЕЖИМ (ЗА ОДНИМ НОУТБУКОМ БЕЗ СЕТИ) ---
+    function startLocalGame() {
+      state.connectionMode = 'local';
+      const myName = document.getElementById('myNicknameInput').value.trim() || 'Он';
+      state.localPlayers = [myName, 'Она'];
+      state.localTurn = 0;
+      state.localMatches = [];
+      state.localPenaltyCount = 0;
+
+      const deckIds = buildSessionDeckIds(state.settings, state.customCards, 'local_' + Date.now());
+      state.localDeck = deckIds;
+      state.localIndex = 0;
+
+      document.getElementById('leaveRoomBtn').classList.remove('hidden');
+      showScreen('game');
+      renderLocalCard();
+    }
+
+    function renderLocalCard() {
+      if (state.localIndex >= state.localDeck.length) {
+        renderFinishedState({
+          deckIds: state.localDeck,
+          matches: state.localMatches,
+          penaltyCount: state.localPenaltyCount,
+          customCards: state.customCards,
+          settings: { playStyle: 'sync' }
+        });
+        return;
+      }
+
+      const card = getCardById(state.localDeck[state.localIndex], state.customCards);
+      const container = document.getElementById('cardContainer');
+      container.classList.remove('animate-card-enter');
+      void container.offsetWidth;
+      container.classList.add('animate-card-enter');
+
+      const meta = CATEGORY_META[card.cat] || CATEGORY_META[1];
+      const catBadge = document.getElementById('cardCategoryBadge');
+      catBadge.textContent = meta.label;
+      catBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${meta.color}`;
+
+      document.getElementById('cardNumberBadge').textContent = 'Локально (1 экран)';
+      document.getElementById('answeredCount').textContent = state.localIndex + 1;
+      document.getElementById('totalDeckCount').textContent = state.localDeck.length;
+      document.getElementById('matchesCount').textContent = state.localMatches.length;
+      document.getElementById('penaltyCount').textContent = state.localPenaltyCount;
+
+      document.getElementById('optionAText').textContent = card.a;
+      document.getElementById('optionBText').textContent = card.b;
+
+      document.getElementById('optionABtn').classList.remove('selected-a');
+      document.getElementById('optionBBtn').classList.remove('selected-b');
+      document.getElementById('optionATag').classList.add('opacity-0');
+      document.getElementById('optionBTag').classList.add('opacity-0');
+      document.getElementById('syncResultBanner').classList.add('hidden');
+
+      state.localTurn = 0;
+      document.getElementById('turnSubLabel').textContent = 'Локальный режим';
+      document.getElementById('currentPlayerName').textContent = `Отвечает: ${state.localPlayers[0]}`;
+      document.getElementById('partnerStatusPill').textContent = 'Шаг 1 из 2';
+    }
+
+    function handleLocalOptionSelect(choice) {
+      const btnA = document.getElementById('optionABtn');
+      const btnB = document.getElementById('optionBBtn');
+      const tagA = document.getElementById('optionATag');
+      const tagB = document.getElementById('optionBTag');
+
+      btnA.classList.remove('selected-a');
+      btnB.classList.remove('selected-b');
+      tagA.classList.add('opacity-0');
+      tagB.classList.add('opacity-0');
+
+      const activeName = state.localPlayers[state.localTurn];
+      if (choice === 'A') {
+        btnA.classList.add('selected-a');
+        tagA.textContent = `Выбор (${activeName}) ✓`;
+        tagA.classList.remove('opacity-0');
+      } else {
+        btnB.classList.add('selected-b');
+        tagB.textContent = `Выбор (${activeName}) ✓`;
+        tagB.classList.remove('opacity-0');
+      }
+      playTone('select');
+
+      if (state.localTurn === 0) {
+        state.localTurn = 1;
+        document.getElementById('currentPlayerName').textContent = `Отвечает: ${state.localPlayers[1]}`;
+        document.getElementById('partnerStatusPill').textContent = 'Шаг 2 из 2';
+      } else {
+        document.getElementById('partnerStatusPill').textContent = 'Оба ответили ✅';
+      }
+    }
+
+    function nextLocalCard() {
+      state.localIndex++;
+      playTone('next');
+      renderLocalCard();
+    }
+
+    function triggerLocalPenalty() {
+      playTone('penalty');
+      const randomTask = PENALTY_TASKS[Math.floor(Math.random() * PENALTY_TASKS.length)];
+      document.getElementById('penaltyTargetName').textContent = state.localPlayers[state.localTurn];
+      document.getElementById('penaltyTaskText').textContent = randomTask;
+      document.getElementById('penaltyModal').classList.remove('hidden');
+      document.getElementById('penaltyModal').classList.add('flex');
+    }
+
+    // --- ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ DOM ---
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Восстановление сохранённого имени
+      const savedName = localStorage.getItem('wyr_player_name');
+      if (savedName) {
+        document.getElementById('myNicknameInput').value = savedName;
+      }
+
+      // Проверка параметра ?room=XXXXX в адресной строке браузера
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomFromUrl = urlParams.get('room');
+      if (roomFromUrl) {
+        document.getElementById('joinCodeInput').value = roomFromUrl.toUpperCase().slice(0, 5);
+      }
+
+      await initFirebase();
+
+      // Если перешли по ссылке-приглашению с готовым кодом и Firebase готов — подсказываем пользователю
+      if (roomFromUrl && state.firebaseReady) {
+        showToast(`Код комнаты ${roomFromUrl.toUpperCase()} подставлен! Нажмите «Подключиться»`);
+      }
+
+      // Кнопки портала (Создать комнату / Войти по коду / Локальный режим)
+      document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
+      document.getElementById('joinRoomBtn').addEventListener('click', () => {
+        joinOnlineRoom(document.getElementById('joinCodeInput').value);
+      });
+      document.getElementById('joinCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') joinOnlineRoom(e.target.value);
+      });
+      document.getElementById('startLocalModeBtn').addEventListener('click', startLocalGame);
+
+      // Копирование кода и ссылки-приглашения в лобби
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        if (state.roomCode) copyTextToClipboard(state.roomCode);
+      });
+      document.getElementById('copyInviteLinkBtn').addEventListener('click', () => {
+        if (!state.roomCode) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', state.roomCode);
+        copyTextToClipboard(url.toString());
+      });
+
+      // Настройки в лобби (только Хост может менять в онлайн-комнате)
+      document.querySelectorAll('.playstyle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.connectionMode === 'online' && state.myRole !== 'host') return;
+          updateRoomSettings({ playStyle: btn.dataset.playstyle });
+        });
+      });
+
+      document.querySelectorAll('.limit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.connectionMode === 'online' && state.myRole !== 'host') return;
+          updateRoomSettings({ deckLimit: Number(btn.dataset.limit) });
+        });
+      });
+
+      document.querySelectorAll('.timer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.connectionMode === 'online' && state.myRole !== 'host') return;
+          updateRoomSettings({ timerDuration: Number(btn.dataset.timer) });
+        });
+      });
+
+      document.getElementById('hardcoreOnlyToggle').addEventListener('change', (e) => {
+        if (state.connectionMode === 'online' && state.myRole !== 'host') return;
+        const checked = e.target.checked;
+        const patch = { hardcoreOnly: checked };
+        if (checked && (state.settings.mode === '1' || state.settings.mode === '2')) {
+          patch.mode = 'mix';
+        }
+        updateRoomSettings(patch);
+      });
+
+      document.querySelectorAll('.setup-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.connectionMode === 'online' && state.myRole !== 'host') return;
+          const m = btn.dataset.mode;
+          const patch = { mode: m };
+          if (m === '1' || m === '2') patch.hardcoreOnly = false;
+          updateRoomSettings(patch);
+        });
+      });
+
+      // Кнопка старта игры Хостом
+      document.getElementById('startOnlineGameBtn').addEventListener('click', startOnlineGame);
+
+      // Кнопка "Сыграть ещё раз в этой комнате" на финальном экране
+      document.getElementById('backToLobbyBtn').addEventListener('click', async () => {
+        document.getElementById('deckFinishedModal').classList.add('hidden');
+        document.getElementById('deckFinishedModal').classList.remove('flex');
+
+        if (state.connectionMode === 'local') {
+          startLocalGame();
+          return;
+        }
+        if (state.roomCode) {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            status: 'lobby',
+            updatedAt: serverTimestamp()
+          });
+        }
+      });
+
+      // Выход из комнаты / возврат на главный экран
+      const exitToPortal = () => {
+        stopTurnTimer();
+        if (state.unsubscribeRoom) {
+          state.unsubscribeRoom();
+          state.unsubscribeRoom = null;
+        }
+        state.roomCode = null;
+        state.roomData = null;
+        document.getElementById('leaveRoomBtn').classList.add('hidden');
+        document.getElementById('deckFinishedModal').classList.add('hidden');
+        document.getElementById('penaltyModal').classList.add('hidden');
+        document.getElementById('connText').textContent = state.firebaseReady ? 'Онлайн готов 🟢' : 'Локальный режим';
+        showScreen('portal');
+      };
+      document.getElementById('leaveRoomBtn').addEventListener('click', exitToPortal);
+      document.getElementById('logoBtn').addEventListener('click', exitToPortal);
+
+      // Выбор Вариантов А и Б, следующая карта, штраф
+      document.getElementById('optionABtn').addEventListener('click', () => handleOptionSelect('A'));
+      document.getElementById('optionBBtn').addEventListener('click', () => handleOptionSelect('B'));
+      document.getElementById('nextCardBtn').addEventListener('click', nextCard);
+      document.getElementById('penaltyBtn').addEventListener('click', triggerPenalty);
+
+      // Кнопки внутри модалки штрафа
+      document.getElementById('anotherPenaltyBtn').addEventListener('click', async () => {
+        const randomTask = PENALTY_TASKS[Math.floor(Math.random() * PENALTY_TASKS.length)];
+        if (state.connectionMode === 'local') {
+          document.getElementById('penaltyTaskText').textContent = randomTask;
+          playTone('select');
+          return;
+        }
+        if (state.roomCode && state.roomData?.activePenalty) {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            'activePenalty.taskText': randomTask,
+            updatedAt: serverTimestamp()
+          });
+        }
+      });
+
+      document.getElementById('completePenaltyBtn').addEventListener('click', async () => {
+        if (state.connectionMode === 'local') {
+          state.localPenaltyCount++;
+          document.getElementById('penaltyModal').classList.add('hidden');
+          document.getElementById('penaltyModal').classList.remove('flex');
+          nextLocalCard();
+          return;
+        }
+        if (state.roomCode && state.roomData) {
+          const nextPenaltyTotal = (state.roomData.penaltyCount || 0) + 1;
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            penaltyCount: nextPenaltyTotal,
+            activePenalty: null,
+            updatedAt: serverTimestamp()
+          });
+        }
+      });
+
+      // Быстрые реакции эмодзи
+      document.querySelectorAll('.reaction-send-btn').forEach(btn => {
+        btn.addEventListener('click', () => sendReaction(btn.dataset.emoji));
+      });
+
+      // Переключение звука
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+        document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+        if (state.soundEnabled) playTone('select');
+      });
+
+      // Добавление своей карточки в общую колоду
+      const addModal = document.getElementById('addCardModal');
+      const openAddModal = () => {
+        addModal.classList.remove('hidden');
+        addModal.classList.add('flex');
+        document.getElementById('customOptionA').focus();
+      };
+      const closeAddModal = () => {
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+      };
+
+      document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+      document.getElementById('cancelAddModalBtn').addEventListener('click', closeAddModal);
+
+      document.getElementById('addCardForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cat = Number(document.getElementById('customCategorySelect').value);
+        const a = document.getElementById('customOptionA').value.trim();
+        const b = document.getElementById('customOptionB').value.trim();
+        if (!a || !b) return;
+
+        const newCard = { id: Date.now(), cat, a, b };
+        state.customCards.push(newCard);
+
+        if (state.connectionMode === 'online' && state.roomCode && state.roomData) {
+          const updatedCustom = [...(state.roomData.customCards || []), newCard];
+          const updatedDeckIds = [...(state.roomData.deckIds || [])];
+          // Вставляем новую карту сразу после текущей
+          updatedDeckIds.splice((state.roomData.currentIndex || 0) + 1, 0, newCard.id);
+
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            customCards: updatedCustom,
+            deckIds: updatedDeckIds,
+            updatedAt: serverTimestamp()
+          });
+        } else if (state.connectionMode === 'local') {
+          state.localDeck.splice(state.localIndex + 1, 0, newCard.id);
+        }
+
+        document.getElementById('customOptionA').value = '';
+        document.getElementById('customOptionB').value = '';
+        closeAddModal();
+        playTone('match');
+        showToast('Карточка добавлена в общую колоду!');
+      });
+
+      // Управление с клавиатуры (Windows & MacBook)
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        const gameVisible = !document.getElementById('gameScreen').classList.contains('hidden');
+        const penaltyVisible = !document.getElementById('penaltyModal').classList.contains('hidden');
+        const addVisible = !document.getElementById('addCardModal').classList.contains('hidden');
+
+        if (e.key === 'Escape') {
+          if (addVisible) closeAddModal();
+          return;
+        }
+
+        if (!gameVisible || penaltyVisible || addVisible) return;
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          handleOptionSelect('A');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          handleOptionSelect('B');
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          nextCard();
+        } else if (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'ы') {
+          e.preventDefault();
+          triggerPenalty();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
